@@ -220,7 +220,10 @@
     <div class="stage" id="stage">
       <canvas id="viewport"></canvas>
       <div class="hud-top">
-        <div class="badge" id="modelBadge"><strong>Naluffy 3D</strong> · Arrastra para rotar 360° · Rueda para zoom</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <a class="badge" href="./pipeline-3d-guide.html" style="pointer-events:auto;text-decoration:none;color:var(--cyan);font-weight:600;">← Guía</a>
+          <div class="badge" id="modelBadge"><strong>Naluffy 3D</strong> · Arrastra para rotar 360° · Rueda para zoom</div>
+        </div>
         <div class="badge" id="stats">Cargando modelo 3D...</div>
       </div>
     </div>
@@ -319,21 +322,21 @@
     const CHARACTERS = {
       naluffy: {
         name: 'Naluffy 3D',
-        glb: './assets/characters/naluffy/naluffy-animated.glb',
+        glb: './assets/characters/naluffy/naluffy-animated-webp.glb',
         albedo: './assets/characters/naluffy/naluffy-uv-atlas.png',
         mr: './assets/characters/naluffy/naluffy-pbr-mr.png',
         exportStem: 'naluffy',
       },
       zorosuke: {
         name: 'Zorosuke 3D',
-        glb: './assets/characters/zorosuke/zorosuke-animated.glb',
+        glb: './assets/characters/zorosuke/zorosuke-swords-webp.glb',
         albedo: './assets/characters/zorosuke/zorosuke-uv-atlas.png',
         mr: './assets/characters/zorosuke/zorosuke-pbr-mr.png',
         exportStem: 'zorosuke',
       },
       sakumi: {
         name: 'Sakumi 3D',
-        glb: './assets/characters/sakumi/sakumi-animated.glb',
+        glb: './assets/characters/sakumi/sakumi-animated-webp.glb',
         albedo: './assets/characters/sakumi/sakumi-uv-atlas.png',
         mr: './assets/characters/sakumi/sakumi-pbr-mr.png',
         exportStem: 'sakumi',
@@ -345,7 +348,7 @@
     const rawCharParam = (params.get('char') || '').toLowerCase();
     let activeCharKey = CHARACTERS[rawCharParam] ? rawCharParam : 'naluffy';
     const explicitGlbParam = params.get('glb');
-    const glbFileParam = explicitGlbParam || `${CHARACTERS[activeCharKey].glb}?v=${Date.now()}`;
+    const glbFileParam = explicitGlbParam || CHARACTERS[activeCharKey].glb;
     const fbxFileParam = params.get('fbx') || '';
     const initAnimParam = params.get('anim');
     const initTimeParam = params.get('t');
@@ -453,6 +456,9 @@
     let activeRoot = null;
     let activeBindData = null;
     let activeFormat = 'glb';
+    let activeCacheEntry = null;
+    let activeLoadSeq = 0;
+    let initialParamsPending = true;
     let glbMixer = null;
     let glbActions = [];
     let loadedClips = [];
@@ -463,6 +469,9 @@
     let currentGlbUrl = glbFileParam;
     let wireEnabled = false;
     let reattachPbrEnabled = true;
+
+    const glbCache = new Map();
+    const glbInFlight = new Map();
 
     const statsEl = document.getElementById('stats');
     const modeTagEl = document.getElementById('modeTag');
@@ -483,7 +492,7 @@
         const loadTex = (url, colorSpace) =>
           new Promise((resolve, reject) => {
             texLoader.load(
-              `${url}?v=${Date.now()}`,
+              url,
               (tex) => {
                 // OBJ -> Mixamo FBX usa origen UV abajo-izquierda, que coincide con flipY = true
                 tex.flipY = true;
@@ -596,13 +605,16 @@
     async function selectCharacter(charKey) {
       const info = CHARACTERS[charKey];
       if (!info) return;
+      if (activeFormat === 'glb' && currentGlbUrl === info.glb && activeCharKey === charKey && activeRoot) {
+        return;
+      }
       activeCharKey = charKey;
       activePbrAlbedoUrl = info.albedo;
       activePbrMrUrl = info.mr;
       pbrMapsPromise = null;
       syncCharacterButtons();
       const label = info.glb.split('/').pop();
-      await loadGlbUrl(`${info.glb}?v=${Date.now()}`, label);
+      await loadGlbUrl(info.glb, label);
     }
 
     charBtns.forEach((btn) => {
@@ -851,7 +863,31 @@
       return added;
     }
 
+    function syncActiveCacheEntry() {
+      if (!activeCacheEntry) return;
+      activeCacheEntry.mixer = glbMixer;
+      activeCacheEntry.actions = glbActions;
+      activeCacheEntry.clips = loadedClips;
+      activeCacheEntry.currentAction = currentAction;
+    }
+
+    function rebuildAnimButtons() {
+      glbAnimButtons.innerHTML = '';
+      loadedClips.forEach((clip, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = clip.name;
+        btn.title = `${clip.name} (${clip.duration.toFixed(2)}s)`;
+        if (glbActions[idx] && glbActions[idx] === currentAction) {
+          btn.classList.add('active');
+        }
+        btn.addEventListener('click', () => playActionIndex(idx));
+        glbAnimButtons.appendChild(btn);
+      });
+    }
+
     function resetActiveScene(root, format, label, url) {
+      syncActiveCacheEntry();
+      activeCacheEntry = null;
       while (glbContainer.children.length) glbContainer.remove(glbContainer.children[0]);
       activeRoot = root;
       activeFormat = format;
@@ -866,57 +902,143 @@
       activeBindData = captureBindData(root);
     }
 
+    function buildGlbEntry(gltf, url, label) {
+      const root = gltf.scene;
+      normalizeModelToPedestal(root);
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.isSkinnedMesh) obj.frustumCulled = false;
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              m.wireframe = wireEnabled;
+              if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+            });
+          }
+        }
+      });
+
+      const bindData = captureBindData(root);
+      const rawClips = gltf.animations || [];
+      let mixer = null;
+      const clips = [];
+      const actions = [];
+      let defaultAction = null;
+      if (rawClips.length > 0) {
+        mixer = new THREE.AnimationMixer(root);
+        rawClips.forEach((rawClip, i) => {
+          if (!rawClip || !rawClip.tracks || rawClip.tracks.length === 0) return;
+          const clip = rawClip.clone();
+          clip.name = cleanClipName(clip, label, clips.length + i);
+          clips.push(clip);
+          actions.push(mixer.clipAction(clip));
+        });
+        if (actions.length > 0) {
+          defaultAction = actions[0];
+          defaultAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+        }
+      }
+
+      return {
+        root,
+        bindData,
+        format: 'glb',
+        label,
+        url,
+        mixer,
+        actions,
+        clips,
+        currentAction: defaultAction,
+      };
+    }
+
+    function mountGlbEntry(entry, fromCache) {
+      syncActiveCacheEntry();
+      while (glbContainer.children.length) glbContainer.remove(glbContainer.children[0]);
+      activeCacheEntry = entry;
+      activeRoot = entry.root;
+      activeBindData = entry.bindData;
+      activeFormat = 'glb';
+      currentGlbLabel = entry.label;
+      currentGlbUrl = entry.url;
+      glbMixer = entry.mixer;
+      glbActions = entry.actions;
+      loadedClips = entry.clips;
+      currentAction = entry.currentAction;
+      glbContainer.add(entry.root);
+      applyWireframe(entry.root, wireEnabled);
+      rebuildAnimButtons();
+
+      if (initialParamsPending) {
+        initialParamsPending = false;
+        if (glbMixer && glbActions.length > 0) {
+          if (initAnimParam !== null) {
+            const idx = Math.max(0, Math.min(glbActions.length - 1, parseInt(initAnimParam, 10) || 0));
+            playActionIndex(idx, true);
+          }
+          if (initTimeParam !== null) {
+            const tSec = parseFloat(initTimeParam) || 0;
+            glbMixer.setTime(tSec);
+            entry.root.updateMatrixWorld(true);
+          }
+        }
+      }
+
+      window.__GLB_LOADED__ = true;
+      statusEl.textContent = fromCache
+        ? `OK: ${entry.label} cargado (caché)`
+        : `OK: ${entry.label} cargado`;
+      refreshHeader();
+    }
+
     const gltfLoader = new GLTFLoader();
     const fbxLoader = new FBXLoader();
 
-    function loadGlbUrl(url, label = 'modelo.glb') {
+    async function loadGlbUrl(url, label = 'modelo.glb') {
+      const seq = ++activeLoadSeq;
+      const cacheable = !url.startsWith('blob:');
+
+      if (cacheable && glbCache.has(url)) {
+        mountGlbEntry(glbCache.get(url), true);
+        return true;
+      }
+
       statusEl.textContent = `Cargando ${label}...`;
-      return new Promise((resolve) => {
-        gltfLoader.load(
-          url,
-          (gltf) => {
-            const root = gltf.scene;
-            normalizeModelToPedestal(root);
-            root.traverse((obj) => {
-              if (obj.isMesh) {
-                obj.castShadow = true;
-                obj.receiveShadow = true;
-                if (obj.isSkinnedMesh) obj.frustumCulled = false;
-                if (obj.material) {
-                  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-                  mats.forEach((m) => {
-                    m.wireframe = wireEnabled;
-                    if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
-                  });
-                }
-              }
-            });
-            resetActiveScene(root, 'glb', label, url);
-            appendClipsToActiveModel(gltf.animations || [], label, false);
-            if (glbMixer && glbActions.length > 0) {
-              if (initAnimParam !== null) {
-                const idx = Math.max(0, Math.min(glbActions.length - 1, parseInt(initAnimParam, 10) || 0));
-                playActionIndex(idx, true);
-              }
-              if (initTimeParam !== null) {
-                const tSec = parseFloat(initTimeParam) || 0;
-                glbMixer.setTime(tSec);
-                root.updateMatrixWorld(true);
-              }
+
+      let entryPromise = cacheable ? glbInFlight.get(url) : null;
+      if (!entryPromise) {
+        entryPromise = new Promise((resolve) => {
+          gltfLoader.load(
+            url,
+            (gltf) => {
+              const entry = buildGlbEntry(gltf, url, label);
+              if (cacheable) glbCache.set(url, entry);
+              resolve(entry);
+            },
+            undefined,
+            (err) => {
+              console.warn('No se pudo cargar GLB:', err);
+              resolve(null);
             }
-            window.__GLB_LOADED__ = true;
-            statusEl.textContent = `OK: ${label} cargado`;
-            refreshHeader();
-            resolve(true);
-          },
-          undefined,
-          (err) => {
-            console.warn('No se pudo cargar GLB:', err);
-            statusEl.textContent = `Error al cargar ${label}`;
-            resolve(false);
-          }
-        );
-      });
+          );
+        }).finally(() => {
+          if (cacheable) glbInFlight.delete(url);
+        });
+        if (cacheable) glbInFlight.set(url, entryPromise);
+      }
+
+      const entry = await entryPromise;
+      if (seq !== activeLoadSeq) {
+        return Boolean(entry);
+      }
+      if (!entry) {
+        statusEl.textContent = `Error al cargar ${label}`;
+        return false;
+      }
+      mountGlbEntry(entry, false);
+      return true;
     }
 
     function loadFbxUrl(url, label = 'mixamo.fbx', animOnlyForced = false) {

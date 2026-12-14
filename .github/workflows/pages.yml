@@ -1,0 +1,42 @@
+name: Deploy ClayForge 3D to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "sculta"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build lightweight web bundle (~9.5 MB)
+        run: |
+          mkdir -p _site/assets/characters/naluffy _site/assets/characters/sakumi _site/assets/characters/zorosuke
+          cp index.html pipeline-3d-guide.html viewer-3d.html _site/
+          cp -r guide-webp _site/
+          cp assets/characters/naluffy/naluffy-animated-webp.glb _site/assets/characters/naluffy/
+          cp assets/characters/sakumi/sakumi-animated-webp.glb _site/assets/characters/sakumi/
+          cp assets/characters/zorosuke/zorosuke-swords-webp.glb _site/assets/characters/zorosuke/
+          cp assets/characters/zorosuke/zorosuke-animated-webp.glb _site/assets/characters/zorosuke/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+      - id: deployment
+        uses: actions/deploy-pages@v4

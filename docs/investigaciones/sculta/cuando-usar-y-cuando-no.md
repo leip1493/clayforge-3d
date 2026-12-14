@@ -40,6 +40,7 @@ Sculta **no sustituye ninguna etapa generativa** del pipeline, pero **sí aporta
 ### 3. Props y atrezo
 
 - Barril, farol y caja: 16 partes, GLB + render en ~1,6 s.
+- **Caso aplicado en personaje ([`props-y-vinculacion.md`](./props-y-vinculacion.md)):** las 3 katanas envainadas de Zorosuke (`sheathed-wado`, `sheathed-kitetsu`, `sheathed-shusui`) se generaron en `3–5 ms` cada una y se fusionaron directamente al hueso `mixamorig:Hips` dentro del `.glb` animado.
 - Ventaja real: medidas exactas, watertight, booleanos y export a formatos de fabricación (STL/3MF/STEP/SVG) para standees, corte láser o impresión.
 
 ### 4. LOD sin textura para pruebas
