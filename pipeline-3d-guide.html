@@ -1896,7 +1896,7 @@
           <div class="info-pane active" data-group="s4info" data-pane="steps">
             <ul class="simple-list">
               <li><span class="ico">1</span><div><strong>Rincones + <span class="term" data-term="dilation">margen 16px</span>:</strong> rellenamos interior de cabello/falda con <span class="term" data-term="ao">AO</span> y estiramos bordes para cero costuras.</div></li>
-              <li><span class="ico">2</span><div><strong>Empaquetado <span class="term" data-term="glb">.GLB</span>:</strong> forma + color (<span class="term" data-term="albedo">Albedo</span>) + <span class="term" data-term="roughness">brillo/metal</span> quedan en 1 archivo de ~4–5 MB.</div></li>
+              <li><span class="ico">2</span><div><strong>Empaquetado <span class="term" data-term="glb">.GLB</span> + WebP para Three.js:</strong> guardamos el maestro PNG (~4.3–5.7 MB) y comprimimos solo el color (<span class="term" data-term="albedo">Albedo</span>) a <strong>WebP</strong> (<code>EXT_texture_webp</code>) dejándolo en <strong>~2.2–2.7 MB</strong> (~50% más ligero en web) sin tocar <span class="term" data-term="roughness">brillo/metal</span>.</div></li>
             </ul>
 
             <div class="pbr-lab">
@@ -1919,7 +1919,7 @@
 
           <div class="info-pane" data-group="s4info" data-pane="tools">
             <div class="tech-card-inline">
-              <a class="inline-ext" href="https://github.com/jpcy/xatlas" target="_blank" rel="noopener noreferrer">xatlas</a> despliega el UV a <code>2048×2048</code> (~2.4 s). Rasterizador NumPy con anti-bleed <code>3×3 max</code>, relleno 3D de caras ocultas (<code>dot_rad &lt; 0</code>) protegiendo cuello/axilas, dilatación 16 px y glTF 2.0 PBR.
+              <a class="inline-ext" href="https://github.com/jpcy/xatlas" target="_blank" rel="noopener noreferrer">xatlas</a> despliega el UV a <code>2048×2048</code> (~2.4 s). Rasterizador NumPy con anti-bleed <code>3×3 max</code>, relleno 3D de caras ocultas (<code>dot_rad &lt; 0</code>) protegiendo cuello/axilas, dilatación 16 px y glTF 2.0 PBR. Para entrega web en Three.js optimizamos solo <code>baseColorTexture</code> a <strong>WebP</strong> (<code>EXT_texture_webp</code>, q=92) manteniendo el mapa lineal <code>pbr-mr</code> y el maestro PNG intactos.
             </div>
             <div class="tools-box">
               <span class="lbl">🧰 Herramientas</span>
@@ -2048,7 +2048,7 @@
 
           <div class="media-frame">
             <div class="ba-banner">
-              <span class="ba-banner-step"><strong>Entrada:</strong> .GLB recién exportado (<span id="s5RawSize">4.4 MB</span>)</span>
+              <span class="ba-banner-step"><strong>Entrada:</strong> .GLB (<span id="s5RawSize">4.3 MB</span> maestro → <span id="s5WebSize">2.2 MB</span> WebP)</span>
               <a class="ba-tool-pill" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">📸 Three.js + Edge Headless ↗</a>
               <span class="ba-banner-step" style="color:var(--green)"><strong>Salida:</strong> 6 ángulos + Zoom Facial</span>
             </div>
@@ -2077,7 +2077,7 @@
           <div class="stats-row">
             <div class="stat-box"><div class="val">6 lados</div><div class="lbl">+ Zoom facial</div></div>
             <div class="stat-box"><div class="val">WebGL</div><div class="lbl">Three.js 0.170</div></div>
-            <div class="stat-box"><div class="val" id="s5Size">4.4 MB</div><div class="lbl">Peso del .GLB</div></div>
+            <div class="stat-box"><div class="val" id="s5Size">2.2 MB</div><div class="lbl" id="s5SizeLbl">GLB WebP Three.js (antes 4.3 MB)</div></div>
           </div>
         </div>
       </div>
@@ -2260,7 +2260,7 @@
           <button class="btn btn-cyan btn-launch-big" id="btnAutoRedirect">⏱ Redirigir automáticamente (5s)</button>
         </div>
         <p id="redirectStatus" style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">
-          Destino: <code id="destUrlText">viewer-3d.html?char=sakumi</code> · Optimizado con WebP para desktop, Pixel 6 y Google Sites.
+          Destino: <code id="destUrlText">viewer-3d.html?char=sakumi</code> · Optimizado con WebP (<code>EXT_texture_webp</code>) para Three.js (~2.2–2.7 MB, ~50% menos peso web).
         </p>
       </div>
     </section>
@@ -2349,7 +2349,8 @@
         mr: './guide-webp/sakumi/mr.webp',
         turntable: './guide-webp/sakumi/turntable.webp',
         poses: './guide-webp/sakumi/poses.webp',
-        verts: '12,492', tris: '25,000', height: '1.963 m', glbSize: '4.4 MB',
+        verts: '12,492', tris: '25,000', height: '1.963 m', rawGlbSize: '4.3 MB', glbSize: '2.2 MB', webpSaving: '49.5%',
+        heroMeta: '25k tris · 22 huesos · 2.2 MB WebP',
         irls: false, irlsText: 'No — Rostro limpio a la 1ª',
         sculptNote: 'Esculpida en 14s con Hunyuan3D-2. Cara lisa a la primera; después refinamos el interior del cabello bob y el brillo mate de la cuerda.',
         clips: ['Guardia Kunoichi', 'Sprint Shinobi', 'Combo Puño-Patada', 'Shannaro!', 'Patada 360°', 'Clima-Tempo', 'Victoria']
@@ -2378,7 +2379,8 @@
         mr: './guide-webp/zorosuke/mr.webp',
         turntable: './guide-webp/zorosuke/turntable.webp',
         poses: './guide-webp/zorosuke/poses.webp',
-        verts: '12,499', tris: '25,000', height: '1.965 m', glbSize: '5.2 MB',
+        verts: '12,499', tris: '25,000', height: '1.965 m', rawGlbSize: '5.7 MB', glbSize: '2.7 MB', webpSaving: '51.9%',
+        heroMeta: '32.3k tris (+3 katanas) · 2.7 MB WebP',
         irls: true, irlsText: 'Sí — Lijado en cicatriz ocular',
         sculptNote: 'La IA confundió la cicatriz del ojo con un chipote físico. Aplicamos lijado IRLS solo en ese lado sin tocar la nariz ni el ojo bueno.',
         clips: ['Guardia Shinobi', 'Sprint Samurai', 'Combo Espadachín', 'Tajo Relámpago', 'Patada Giratoria', 'Poder', 'Victoria']
@@ -2407,7 +2409,8 @@
         mr: './guide-webp/naluffy/mr.webp',
         turntable: './guide-webp/naluffy/turntable.webp',
         poses: './guide-webp/naluffy/poses.webp',
-        verts: '12,504', tris: '25,000', height: '1.964 m', glbSize: '5.3 MB',
+        verts: '12,504', tris: '25,000', height: '1.964 m', rawGlbSize: '5.3 MB', glbSize: '2.3 MB', webpSaving: '56.8%',
+        heroMeta: '25k tris · 22 huesos · 2.3 MB WebP',
         irls: true, irlsText: 'Sí — Lijado de bigotes en mejillas',
         sculptNote: 'Nuestro piloto inicial: la IA interpretó las rayitas de los bigotes como púas 3D y las lijamos con IRLS antes de pintar.',
         clips: ['Guardia Ninja', 'Carrera Ninja', 'Combo Gomu-Rasengan', 'Puño Gigante', 'Patada Aérea', 'Chakra', 'Victoria']
@@ -2523,7 +2526,7 @@
       { id: 'glb', term: 'Archivo .GLB (glTF 2.0)', stage: 'Etapa 4', cat: 'textura',
         simple: 'Un solo archivo compacto que guarda todo junto: forma 3D, colores, brillo, esqueleto y animaciones, listo para abrir en la web.',
         analogy: 'El equivalente 3D de lo que un archivo .MP4 es para un video o .JPG para una foto.',
-        pro: 'Binario estándar glTF 2.0 (~4.0–5.5 MB), soportado nativamente por Three.js.' },
+        pro: 'Binario estándar glTF 2.0: maestro PNG (~4.3–5.7 MB) y versión web optimizada con WebP (~2.2–2.7 MB, EXT_texture_webp) usada directamente por Three.js.' },
       { id: 'webgl', term: 'WebGL y Three.js', stage: 'Etapa 5', cat: 'qa',
         simple: 'WebGL es el poder secreto de tu navegador para dibujar en 3D; Three.js es la caja de herramientas que hace fácil construir el visor.',
         analogy: 'WebGL es el motor del carro; Three.js es el volante y la palanca para manejarlo.',
@@ -2708,11 +2711,11 @@
             <strong style="font-size:15.5px">${ch.name}</strong>
             <div style="display:flex;gap:5px;align-items:center">
               ${ch.id === currentChar ? '<span class="badge-pill amber">Elegido ✓</span>' : ''}
-              <span class="badge-pill">${ch.glbSize}</span>
+              <span class="badge-pill" title="Optimizado con WebP para Three.js (antes ${ch.rawGlbSize}, -${ch.webpSaving})">${ch.glbSize} WebP</span>
             </div>
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px">${ch.tagline}</div>
-          <div style="font-size:11.5px;color:var(--cyan);margin-top:4px">7 animaciones 30 FPS · Mixamo listo</div>
+          <div style="font-size:11.5px;color:var(--cyan);margin-top:4px">7 animaciones · WebP para Three.js (-${ch.webpSaving} vs ${ch.rawGlbSize})</div>
         </div>
       `).join('');
       finalCards.querySelectorAll('.char-launch-card').forEach(card => {
@@ -2753,7 +2756,7 @@
           <div>
             <div class="name">${ch.name}</div>
             <div class="meta">${ch.tagline}</div>
-            <div class="meta" style="color:var(--green);margin-top:1px">25k tris · 22 huesos · 7 clips</div>
+            <div class="meta" style="color:var(--green);margin-top:1px">${ch.heroMeta}</div>
           </div>
         </div>
       `).join('');
@@ -2922,8 +2925,10 @@
     function updateSlide5() {
       const c = CHARS[currentChar];
       syncPressed('#s5Tabs .tab-btn', b => b.dataset.s5 === s5Mode);
-      document.getElementById('s5RawSize').textContent = c.glbSize;
+      document.getElementById('s5RawSize').textContent = c.rawGlbSize;
+      document.getElementById('s5WebSize').textContent = c.glbSize;
       document.getElementById('s5Size').textContent = c.glbSize;
+      document.getElementById('s5SizeLbl').textContent = `GLB WebP Three.js (antes ${c.rawGlbSize})`;
       document.getElementById('s5Img').src = c.turntable;
       document.getElementById('s5BeforeImg').src = c.clayViews.front;
       document.getElementById('s5AfterImg').src = c.turntable;
