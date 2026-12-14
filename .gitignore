@@ -1,0 +1,13 @@
+# Python / cache
+__pycache__/
+*.py[cod]
+*.bak
+
+# Temporales / scratch del pipeline
+**/scratch/
+*.tmp
+_qa_*
+
+# SO / editor
+.DS_Store
+Thumbs.db

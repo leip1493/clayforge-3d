@@ -1,0 +1,160 @@
+{
+  "name": "Sakumi_Hunyuan3D_PBR",
+  "obj": "sakumi-hunyuan-shape.obj",
+  "out_glb": "sakumi-ai.glb",
+  "out_albedo": "sakumi-uv-atlas.png",
+  "out_mr": "sakumi-pbr-mr.png",
+  "atlas_size": 2048,
+  "z_size": 768,
+  "white_thr": 242,
+  "fg_erode": 2,
+  "view_dilate": 28,
+  "uv_dilate": 16,
+  "views": {
+    "front": "sakumi-front-aligned.jpg",
+    "back": "sakumi-back-aligned.jpg",
+    "right": "sakumi-side-right.jpg",
+    "left": "sakumi-side-left.jpg",
+    "top": "sakumi-top.jpg"
+  },
+  "cleanup_patches": [],
+  "tilted_hat_frame": null,
+  "face_priority_box": {
+    "abs_x_max": 0.28,
+    "y": [1.24, 1.79],
+    "z_min": 0.12,
+    "front_mult": 3.0,
+    "side_mult": 0.35
+  },
+  "sole_bottom": {
+    "y_max": 0.035,
+    "ny_max": -0.45,
+    "rgb": [42, 42, 46]
+  },
+  "pbr_defaults": {
+    "roughness": 0.84,
+    "metallic": 0.0
+  },
+  "pbr_regions": [
+    {
+      "name": "skin",
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "color": {
+        "r_min": 160,
+        "g_min": 115,
+        "b_min": 100,
+        "r_gt_g": true,
+        "g_gt_b": true,
+        "r_minus_g_max": 58,
+        "r_minus_b_min": 20
+      }
+    },
+    {
+      "name": "hair",
+      "roughness": 0.48,
+      "metallic": 0.04,
+      "boxes": [{ "y": [1.16, 1.98] }],
+      "color": {
+        "r_min": 165,
+        "g_min": 70,
+        "g_max": 180,
+        "b_max": 115,
+        "r_gt_g": true,
+        "r_minus_g_min": 42,
+        "r_minus_b_min": 75
+      }
+    },
+    {
+      "name": "leather_and_gloves",
+      "roughness": 0.50,
+      "metallic": 0.03,
+      "boxes": [
+        { "x": [0.05, 0.36], "y": [0.60, 0.82], "z": [-0.45, 0.06] },
+        { "abs_x": [0.34, 0.70], "y": [0.58, 0.88] },
+        { "y": [0.00, 0.23] }
+      ],
+      "color": {
+        "luma_max": 135
+      }
+    },
+    {
+      "name": "headband_plate",
+      "roughness": 0.24,
+      "metallic": 0.86,
+      "boxes": [{ "abs_x": [0.0, 0.215], "y": [1.605, 1.785], "z": [0.19, 1.0] }],
+      "color": {
+        "chroma_max": 48,
+        "luma_min": 90
+      }
+    },
+    {
+      "name": "headband_plate_engrave",
+      "roughness": 0.68,
+      "metallic": 0.20,
+      "boxes": [{ "abs_x": [0.0, 0.215], "y": [1.605, 1.785], "z": [0.19, 1.0] }],
+      "color": {
+        "chroma_max": 48,
+        "luma_max": 90
+      }
+    },
+    {
+      "name": "gold_trim_and_clasps",
+      "roughness": 0.26,
+      "metallic": 0.82,
+      "boxes": [
+        { "y": [0.96, 1.22] },
+        { "y": [0.47, 0.725] }
+      ],
+      "color": {
+        "r_min": 145,
+        "g_min": 110,
+        "b_max": 110,
+        "r_gt_g": true,
+        "g_gt_b": true,
+        "r_minus_b_min": 45,
+        "r_minus_g_max": 58
+      }
+    },
+    {
+      "name": "waist_rope",
+      "roughness": 0.68,
+      "metallic": 0.04,
+      "boxes": [{ "y": [0.735, 0.825] }],
+      "color": {
+        "r_min": 150,
+        "g_min": 125,
+        "b_min": 75
+      }
+    },
+    {
+      "name": "log_pose_bezel",
+      "roughness": 0.24,
+      "metallic": 0.86,
+      "boxes": [{ "x": [0.34, 0.66], "y": [0.76, 0.92], "z": [-0.22, 0.25] }],
+      "color": {
+        "chroma_max": 35,
+        "luma_min": 95
+      }
+    },
+    {
+      "name": "log_pose_glass",
+      "roughness": 0.14,
+      "metallic": 0.06,
+      "boxes": [{ "x": [0.34, 0.66], "y": [0.76, 0.92], "z": [-0.22, 0.25] }],
+      "color": {
+        "b_min": 135,
+        "g_min": 120,
+        "r_max": 185,
+        "chroma_min": 30
+      }
+    },
+    {
+      "name": "eyes",
+      "roughness": 0.16,
+      "metallic": 0.0,
+      "exclude_tags": ["skin"],
+      "boxes": [{ "abs_x": [0.055, 0.24], "y": [1.435, 1.565], "z": [0.19, 1.0] }]
+    }
+  ]
+}

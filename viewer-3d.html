@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClayForge 3D — Visor GLB PBR Three.js</title>
+  <style>
+    :root {
+      --bg: #0c1122;
+      --panel: #131b33;
+      --card: #192342;
+      --ctrl: #0d1428;
+      --border: #2a396b;
+      --text: #eef2ff;
+      --muted: #9aa8d0;
+      --accent: #ffb02e;
+      --cyan: #22d3ee;
+      --green: #38d9a9;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+    body.capture-mode .layout { grid-template-columns: 1fr; }
+    body.capture-mode aside,
+    body.capture-mode .hud-top { display: none; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      height: 100vh;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+      }
+      aside {
+        max-height: 44vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .stage.dragover::after {
+      content: "Suelta aqui archivos .glb, .gltf o .fbx (Mixamo)";
+      position: absolute;
+      inset: 16px;
+      border: 2px dashed var(--cyan);
+      border-radius: 16px;
+      background: rgba(12, 17, 34, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cyan);
+      pointer-events: none;
+    }
+    #viewport {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(13, 20, 40, 0.84);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      backdrop-filter: blur(8px);
+    }
+    .badge strong { color: var(--accent); }
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 span {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--ctrl);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
+    button.active {
+      background: rgba(255, 176, 46, 0.18);
+      border-color: var(--accent);
+      color: #ffe3a8;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #ffb02e, #ff8811);
+      border-color: #ffc55c;
+      color: #161005;
+      font-weight: 800;
+      padding: 10px 12px;
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.secondary {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: var(--cyan);
+    }
+    label.row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text);
+      gap: 10px;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    input[type="checkbox"] {
+      accent-color: var(--cyan);
+      width: 16px;
+      height: 16px;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    #status {
+      font-size: 12px;
+      color: var(--green);
+      min-height: 16px;
+    }
+    .hidden { display: none !important; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="layout">
+    <div class="stage" id="stage">
+      <canvas id="viewport"></canvas>
+      <div class="hud-top">
+        <div class="badge" id="modelBadge"><strong>Naluffy 3D</strong> · Arrastra para rotar 360° · Rueda para zoom</div>
+        <div class="badge" id="stats">Cargando modelo 3D...</div>
+      </div>
+    </div>
+
+    <aside>
+      <h1><span id="viewerTitle" style="all:unset;font-weight:700;">Naluffy 3D</span> <span id="modeTag">GLB PBR</span></h1>
+
+      <div class="card">
+        <div class="card-title">Personaje</div>
+        <div class="grid-3" id="charButtons">
+          <button data-char="naluffy" class="active">Naluffy 3D</button>
+          <button data-char="zorosuke">Zorosuke 3D</button>
+          <button data-char="sakumi">Sakumi 3D</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Modelo activo (GLB / Mixamo FBX)</div>
+        <button id="btnLoadFile" class="secondary">Cargar .glb o .fbx (o arrastra)</button>
+        <button id="btnAddAnim" class="secondary hidden">+ Añadir animaciones (.fbx)</button>
+        <input id="fileInput" type="file" accept=".glb,.gltf,.fbx" multiple class="hidden" />
+        <input id="animInput" type="file" accept=".fbx,.glb,.gltf" multiple class="hidden" />
+        <label class="row">
+          <span>Re-enganchar PBR calibrado (FBX)</span>
+          <input id="chkReattachPbr" type="checkbox" checked />
+        </label>
+        <div class="hint" id="glbHint">
+          Acepta <code>.glb</code> y <code>.fbx</code> de Mixamo (<em>With Skin</em> para el personaje + <em>Without Skin</em> para sumar animaciones) manteniendo los mapas PBR 2048×2048.
+        </div>
+      </div>
+
+      <div class="card hidden" id="glbAnimCard">
+        <div class="card-title">Animaciones cargadas</div>
+        <div class="grid-2" id="glbAnimButtons"></div>
+        <label class="row">
+          <span>Velocidad: <strong id="speedVal">1.0×</strong></span>
+          <button id="btnPause" style="padding: 4px 10px;">Pausar</button>
+        </label>
+        <input id="speedSlider" type="range" min="0.2" max="2.0" step="0.1" value="1.0" />
+      </div>
+
+      <div class="card">
+        <div class="card-title">Vistas rápidas</div>
+        <div class="grid-3" id="camButtons">
+          <button data-cam="3q" class="active">3/4</button>
+          <button data-cam="front">Frente</button>
+          <button data-cam="face">Rostro</button>
+          <button data-cam="sideL">Perfil I</button>
+          <button data-cam="sideR">Perfil D</button>
+          <button data-cam="back">Espalda</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Iluminación y sombreado</div>
+        <div class="grid-3" id="lightButtons">
+          <button data-light="studio" class="active">Estudio</button>
+          <button data-light="sunset">Atardecer</button>
+          <button data-light="night">Noche</button>
+        </div>
+        <div class="grid-2" id="styleButtons">
+          <button data-style="pbr" class="active">PBR Realista</button>
+          <button data-style="anime">Anime Suave</button>
+        </div>
+        <label class="row">
+          <span>Auto-rotar cámara</span>
+          <input id="chkRotate" type="checkbox" checked />
+        </label>
+        <label class="row">
+          <span>Modo Wireframe (malla 3D)</span>
+          <input id="chkWire" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Mostrar suelo / grilla</span>
+          <input id="chkGrid" type="checkbox" checked />
+        </label>
+        <button id="btnResetCam">Restablecer cámara</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Descargar / Exportar GLB</div>
+        <button id="btnExportGlb" class="primary">Descargar modelo activo (.glb)</button>
+        <div id="status"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const CHARACTERS = {
+      naluffy: {
+        name: 'Naluffy 3D',
+        glb: './assets/characters/naluffy/naluffy-animated.glb',
+        albedo: './assets/characters/naluffy/naluffy-uv-atlas.png',
+        mr: './assets/characters/naluffy/naluffy-pbr-mr.png',
+        exportStem: 'naluffy',
+      },
+      zorosuke: {
+        name: 'Zorosuke 3D',
+        glb: './assets/characters/zorosuke/zorosuke-animated.glb',
+        albedo: './assets/characters/zorosuke/zorosuke-uv-atlas.png',
+        mr: './assets/characters/zorosuke/zorosuke-pbr-mr.png',
+        exportStem: 'zorosuke',
+      },
+      sakumi: {
+        name: 'Sakumi 3D',
+        glb: './assets/characters/sakumi/sakumi-animated.glb',
+        albedo: './assets/characters/sakumi/sakumi-uv-atlas.png',
+        mr: './assets/characters/sakumi/sakumi-pbr-mr.png',
+        exportStem: 'sakumi',
+      },
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const captureMode = params.get('capture') === '1';
+    const rawCharParam = (params.get('char') || '').toLowerCase();
+    let activeCharKey = CHARACTERS[rawCharParam] ? rawCharParam : 'naluffy';
+    const explicitGlbParam = params.get('glb');
+    const glbFileParam = explicitGlbParam || `${CHARACTERS[activeCharKey].glb}?v=${Date.now()}`;
+    const fbxFileParam = params.get('fbx') || '';
+    const initAnimParam = params.get('anim');
+    const initTimeParam = params.get('t');
+    let activePbrAlbedoUrl = params.get('albedo') || CHARACTERS[activeCharKey].albedo;
+    let activePbrMrUrl = params.get('mr') || CHARACTERS[activeCharKey].mr;
+
+    if (captureMode) {
+      document.body.classList.add('capture-mode');
+    }
+
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: captureMode });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(captureMode ? 0x1b2236 : 0x11172a);
+    scene.fog = captureMode ? null : new THREE.Fog(0x11172a, 8, 22);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 60);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 0.86, 0);
+    const ANGLES = {
+      front: new THREE.Vector3(0.0, 0.98, 3.05),
+      '3q':  new THREE.Vector3(1.12, 1.04, 2.75),
+      side:  new THREE.Vector3(3.05, 0.98, 0.0),
+      sideL: new THREE.Vector3(-3.05, 0.98, 0.0),
+      sideR: new THREE.Vector3(3.05, 0.98, 0.0),
+      back:  new THREE.Vector3(0.0, 1.02, -3.05),
+      face:  new THREE.Vector3(0.28, 1.30, 1.38),
+    };
+    const initAngle = params.get('angle') || '3q';
+    const DEFAULT_CAM = (ANGLES[initAngle] || ANGLES['3q']).clone();
+    camera.position.copy(DEFAULT_CAM);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.copy(initAngle === 'face' ? new THREE.Vector3(0, 1.24, 0) : DEFAULT_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.autoRotate = !captureMode;
+    controls.autoRotateSpeed = 1.1;
+
+    const hemiLight = new THREE.HemisphereLight(0xf3f7ff, 0x2d3858, 0.85);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.0);
+    keyLight.position.set(2.8, 4.6, 3.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 15;
+    keyLight.shadow.camera.left = -2.2;
+    keyLight.shadow.camera.right = 2.2;
+    keyLight.shadow.camera.top = 2.8;
+    keyLight.shadow.camera.bottom = -1.2;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xcfe4ff, 0.85);
+    fillLight.position.set(-3.2, 2.2, 2.2);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.05);
+    rimLight.position.set(-2.4, 2.9, -3.2);
+    scene.add(rimLight);
+
+    // Pedestal y grilla
+    const floorGroup = new THREE.Group();
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.08, 1.15, 0.08, 48),
+      new THREE.MeshStandardMaterial({ color: 0x1d2744, roughness: 0.72, metalness: 0.14 })
+    );
+    pedestal.position.y = -0.04;
+    pedestal.receiveShadow = true;
+    floorGroup.add(pedestal);
+
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 16),
+      new THREE.ShadowMaterial({ opacity: 0.34 })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = 0.002;
+    shadowPlane.receiveShadow = true;
+    floorGroup.add(shadowPlane);
+
+    const grid = new THREE.GridHelper(12, 24, 0x3b4d82, 0x1f2b4d);
+    grid.position.y = -0.079;
+    floorGroup.add(grid);
+    floorGroup.visible = !captureMode || params.get('grid') !== '0';
+    scene.add(floorGroup);
+
+    // Contenedor del modelo activo (GLB o Mixamo FBX)
+    const glbContainer = new THREE.Group();
+    scene.add(glbContainer);
+
+    let activeRoot = null;
+    let activeBindData = null;
+    let activeFormat = 'glb';
+    let glbMixer = null;
+    let glbActions = [];
+    let loadedClips = [];
+    let currentAction = null;
+    let animPaused = false;
+    let animSpeed = 1.0;
+    let currentGlbLabel = 'naluffy-ai.glb';
+    let currentGlbUrl = glbFileParam;
+    let wireEnabled = false;
+    let reattachPbrEnabled = true;
+
+    const statsEl = document.getElementById('stats');
+    const modeTagEl = document.getElementById('modeTag');
+    const modelBadgeEl = document.getElementById('modelBadge');
+    const statusEl = document.getElementById('status');
+    const glbAnimCard = document.getElementById('glbAnimCard');
+    const glbAnimButtons = document.getElementById('glbAnimButtons');
+    const btnAddAnim = document.getElementById('btnAddAnim');
+    const btnPause = document.getElementById('btnPause');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedVal = document.getElementById('speedVal');
+    glbAnimCard.classList.add('hidden');
+
+    const texLoader = new THREE.TextureLoader();
+    let pbrMapsPromise = null;
+    function getCalibratedPbrMaps() {
+      if (!pbrMapsPromise) {
+        const loadTex = (url, colorSpace) =>
+          new Promise((resolve, reject) => {
+            texLoader.load(
+              `${url}?v=${Date.now()}`,
+              (tex) => {
+                // OBJ -> Mixamo FBX usa origen UV abajo-izquierda, que coincide con flipY = true
+                tex.flipY = true;
+                tex.colorSpace = colorSpace;
+                tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                tex.needsUpdate = true;
+                resolve(tex);
+              },
+              undefined,
+              reject
+            );
+          });
+        pbrMapsPromise = Promise.all([
+          loadTex(activePbrAlbedoUrl, THREE.SRGBColorSpace),
+          loadTex(activePbrMrUrl, THREE.NoColorSpace),
+        ]).then(([albedo, mr]) => ({ albedo, mr }));
+      }
+      return pbrMapsPromise;
+    }
+
+    async function applyFbxPbrMode(root, useCalibrated) {
+      if (!root) return;
+      let maps = null;
+      if (useCalibrated) {
+        try {
+          maps = await getCalibratedPbrMaps();
+        } catch (err) {
+          console.warn('No se pudieron cargar mapas PBR locales:', err);
+          statusEl.textContent = 'Aviso: no se encontraron mapas PBR locales, usando material del FBX';
+          return;
+        }
+      }
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        if (!obj.userData.origMaterial) {
+          obj.userData.origMaterial = obj.material;
+        }
+        if (useCalibrated && maps) {
+          if (!obj.userData.pbrMaterial) {
+            obj.userData.pbrMaterial = new THREE.MeshStandardMaterial({
+              map: maps.albedo,
+              metalnessMap: maps.mr,
+              roughnessMap: maps.mr,
+              metalness: 1.0,
+              roughness: 1.0,
+              transparent: false,
+              opacity: 1.0,
+              wireframe: wireEnabled,
+            });
+          }
+          obj.userData.pbrMaterial.wireframe = wireEnabled;
+          obj.material = obj.userData.pbrMaterial;
+        } else {
+          obj.material = obj.userData.origMaterial;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            m.wireframe = wireEnabled;
+            m.transparent = false;
+            m.opacity = 1.0;
+            if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+          });
+        }
+      });
+    }
+
+    function updateStatsFor(rootObj) {
+      let meshCount = 0;
+      let triCount = 0;
+      let boneCount = 0;
+      rootObj.traverse((obj) => {
+        if (obj.isBone) boneCount++;
+        if (obj.isMesh && obj.geometry) {
+          meshCount++;
+          const idx = obj.geometry.index;
+          triCount += idx ? idx.count / 3 : obj.geometry.attributes.position.count / 3;
+        }
+      });
+      const rigPart = boneCount > 0 ? ` · <strong>${boneCount}</strong> huesos` : '';
+      statsEl.innerHTML = `<strong>${meshCount}</strong> mallas · <strong>${Math.round(triCount).toLocaleString()}</strong> triángulos${rigPart}`;
+    }
+
+    function applyWireframe(rootObj, on) {
+      rootObj.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => { m.wireframe = on; });
+        }
+      });
+    }
+
+    const viewerTitleEl = document.getElementById('viewerTitle');
+    const charBtns = document.querySelectorAll('#charButtons button');
+
+    function syncCharacterButtons() {
+      charBtns.forEach((b) => b.classList.toggle('active', b.dataset.char === activeCharKey));
+    }
+    syncCharacterButtons();
+
+    function refreshHeader() {
+      const charInfo = CHARACTERS[activeCharKey] || CHARACTERS.naluffy;
+      glbAnimCard.classList.toggle('hidden', glbActions.length === 0);
+      btnAddAnim.classList.toggle('hidden', !activeRoot);
+      viewerTitleEl.textContent = charInfo.name;
+      modeTagEl.textContent = activeFormat === 'fbx' ? 'MIXAMO FBX' : 'GLB PBR';
+      modelBadgeEl.innerHTML = `<strong>${charInfo.name} (${currentGlbLabel})</strong> · Arrastra para rotar 360° · Suelta .glb o .fbx`;
+      updateStatsFor(glbContainer);
+    }
+
+    async function selectCharacter(charKey) {
+      const info = CHARACTERS[charKey];
+      if (!info) return;
+      activeCharKey = charKey;
+      activePbrAlbedoUrl = info.albedo;
+      activePbrMrUrl = info.mr;
+      pbrMapsPromise = null;
+      syncCharacterButtons();
+      const label = info.glb.split('/').pop();
+      await loadGlbUrl(`${info.glb}?v=${Date.now()}`, label);
+    }
+
+    charBtns.forEach((btn) => {
+      btn.addEventListener('click', () => selectCharacter(btn.dataset.char));
+    });
+
+    function normalizeModelToPedestal(root) {
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxY = Math.max(size.y, 0.001);
+      const scale = 1.66 / maxY;
+      root.scale.multiplyScalar(scale);
+      root.updateMatrixWorld(true);
+
+      const box2 = new THREE.Box3().setFromObject(root);
+      const c2 = new THREE.Vector3();
+      box2.getCenter(c2);
+      root.position.x -= c2.x;
+      root.position.z -= c2.z;
+      root.position.y -= box2.min.y;
+      root.updateMatrixWorld(true);
+    }
+
+    function cleanClipName(clip, fallbackLabel, idx) {
+      const base = (fallbackLabel || '').replace(/\.(fbx|glb|gltf)$/i, '').replace(/[_-]+/g, ' ').trim();
+      const raw = (clip.name || '').trim();
+      if (!raw || /^mixamo\.com$/i.test(raw) || /^take\s*0*1$/i.test(raw)) {
+        return base || `Anim ${idx + 1}`;
+      }
+      return raw;
+    }
+
+    function playActionIndex(index, instant = false) {
+      const next = glbActions[index];
+      if (!next) return;
+      if (currentAction && currentAction !== next) {
+        if (instant) {
+          currentAction.stop();
+          next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+        } else {
+          next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+          currentAction.crossFadeTo(next, 0.22, false);
+        }
+      } else {
+        next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+      }
+      currentAction = next;
+      glbAnimButtons.querySelectorAll('button').forEach((b, i) => {
+        b.classList.toggle('active', i === index);
+      });
+    }
+
+    function normBoneKey(name) {
+      return (name || '').replace(/^mixamorig:?/i, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    }
+
+    const LIMB_CHILD_DIR_MAP = {
+      leftarm: 'leftforearm',
+      leftforearm: 'lefthand',
+      rightarm: 'rightforearm',
+      rightforearm: 'righthand',
+      leftupleg: 'leftleg',
+      leftleg: 'leftfoot',
+      rightupleg: 'rightleg',
+      rightleg: 'rightfoot',
+    };
+    const LIMB_INHERIT_ALIGN = {
+      lefthand: 'leftforearm',
+      righthand: 'rightforearm',
+      leftfoot: 'leftleg',
+      rightfoot: 'rightleg',
+    };
+
+    function captureBindData(root) {
+      root.updateMatrixWorld(true);
+      const byKey = new Map();
+      const bindWorldMap = new Map();
+      root.traverse((o) => {
+        if (o.isSkinnedMesh && o.skeleton) {
+          o.skeleton.bones.forEach((b, i) => {
+            if (o.skeleton.boneInverses[i]) {
+              const m = o.matrixWorld.clone().multiply(o.skeleton.boneInverses[i].clone().invert());
+              bindWorldMap.set(b, m);
+            }
+          });
+        }
+      });
+      const pTmp = new THREE.Vector3();
+      const qTmp = new THREE.Quaternion();
+      const sTmp = new THREE.Vector3();
+      const pPos = new THREE.Vector3();
+      const pQuat = new THREE.Quaternion();
+      const pScale = new THREE.Vector3();
+
+      root.traverse((o) => {
+        if (!o.isBone) return;
+        const key = normBoneKey(o.name);
+        if (!key || byKey.has(key)) return;
+        const mWorld = bindWorldMap.get(o) || o.matrixWorld;
+        mWorld.decompose(pTmp, qTmp, sTmp);
+        const pBone = (o.parent && o.parent.isBone) ? o.parent : null;
+        if (pBone) {
+          const pm = bindWorldMap.get(pBone) || pBone.matrixWorld;
+          pm.decompose(pPos, pQuat, pScale);
+        } else if (o.parent) {
+          o.parent.matrixWorld.decompose(pPos, pQuat, pScale);
+        } else {
+          pPos.set(0, 0, 0);
+          pQuat.identity();
+          pScale.set(1, 1, 1);
+        }
+        byKey.set(key, {
+          name: o.name,
+          parentKey: pBone ? normBoneKey(pBone.name) : null,
+          worldQuat: qTmp.clone().normalize(),
+          parentWorldQuat: pQuat.clone().normalize(),
+          worldPos: pTmp.clone(),
+          localPos: o.position.clone(),
+          parentScaleY: Math.abs(pScale.y) > 1e-6 ? Math.abs(pScale.y) : 1.0,
+        });
+      });
+      return byKey;
+    }
+
+    function computeLimbAlignMap(srcMap, dstMap) {
+      // Aligns T-Pose (e.g. Mixamo Without Skin) <-> A-Pose (e.g. Naluffy GLB) rest bone directions
+      const align = new Map();
+      for (const [key, childKey] of Object.entries(LIMB_CHILD_DIR_MAP)) {
+        const sb = srcMap.get(key), sc = srcMap.get(childKey);
+        const db = dstMap.get(key), dc = dstMap.get(childKey);
+        if (!sb || !sc || !db || !dc) continue;
+        const uSrc = sc.worldPos.clone().sub(sb.worldPos);
+        const uDst = dc.worldPos.clone().sub(db.worldPos);
+        if (uSrc.lengthSq() < 1e-8 || uDst.lengthSq() < 1e-8) continue;
+        align.set(key, new THREE.Quaternion().setFromUnitVectors(uDst.normalize(), uSrc.normalize()));
+      }
+      for (const [key, fromKey] of Object.entries(LIMB_INHERIT_ALIGN)) {
+        if (align.has(fromKey)) align.set(key, align.get(fromKey).clone());
+      }
+      return align;
+    }
+
+    function retargetClipToActive(rawClip, srcRoot) {
+      if (!activeBindData || !srcRoot || !rawClip) return rawClip;
+      const srcMap = captureBindData(srcRoot);
+      const dstMap = activeBindData;
+      if (srcMap.size === 0 || dstMap.size === 0) return rawClip;
+
+      const alignMap = computeLimbAlignMap(srcMap, dstMap);
+      const getAlignedDstW = (key) => {
+        const d = dstMap.get(key);
+        if (!d) return new THREE.Quaternion();
+        const r = alignMap.get(key);
+        return r ? r.clone().multiply(d.worldQuat).normalize() : d.worldQuat.clone();
+      };
+      const getAlignedDstParentW = (d) =>
+        (d.parentKey && dstMap.has(d.parentKey)) ? getAlignedDstW(d.parentKey) : d.parentWorldQuat.clone();
+
+      const srcHips = srcMap.get('hips');
+      const dstHips = dstMap.get('hips');
+      const hipRatio = (srcHips && dstHips && Math.abs(srcHips.worldPos.y) > 1e-4)
+        ? (dstHips.worldPos.y / srcHips.worldPos.y)
+        : 1.0;
+
+      const newTracks = [];
+      for (const track of rawClip.tracks) {
+        const dot = track.name.lastIndexOf('.');
+        if (dot < 0) continue;
+        const nodePart = track.name.slice(0, dot);
+        const prop = track.name.slice(dot + 1);
+        const key = normBoneKey(nodePart);
+        const src = srcMap.get(key);
+        const dst = dstMap.get(key);
+        if (!src || !dst) continue;
+
+        if (prop === 'quaternion') {
+          // Exact world-delta conjugation with T-Pose <-> A-Pose limb direction alignment:
+          // q_dst = (W_dst_p_aligned^-1 * W_src_p) * q_src * (W_src_b^-1 * W_dst_b_aligned)
+          const A = getAlignedDstParentW(dst).clone().invert().multiply(src.parentWorldQuat);
+          const B = src.worldQuat.clone().invert().multiply(getAlignedDstW(key));
+          const vals = new Float32Array(track.values.length);
+          const q = new THREE.Quaternion();
+          const qOut = new THREE.Quaternion();
+          for (let i = 0; i < track.values.length; i += 4) {
+            q.set(track.values[i], track.values[i + 1], track.values[i + 2], track.values[i + 3]).normalize();
+            qOut.copy(A).multiply(q).multiply(B).normalize();
+            vals[i] = qOut.x;
+            vals[i + 1] = qOut.y;
+            vals[i + 2] = qOut.z;
+            vals[i + 3] = qOut.w;
+          }
+          newTracks.push(new THREE.QuaternionKeyframeTrack(`${dst.name}.quaternion`, track.times.slice(), vals));
+        } else if (prop === 'position' && key === 'hips') {
+          const qRot = dst.parentWorldQuat.clone().invert().multiply(src.parentWorldQuat);
+          const posScale = (src.parentScaleY / dst.parentScaleY) * hipRatio;
+          const vals = new Float32Array(track.values.length);
+          const v = new THREE.Vector3();
+          for (let i = 0; i < track.values.length; i += 3) {
+            v.set(
+              track.values[i] - src.localPos.x,
+              track.values[i + 1] - src.localPos.y,
+              track.values[i + 2] - src.localPos.z
+            );
+            v.multiplyScalar(posScale).applyQuaternion(qRot).add(dst.localPos);
+            vals[i] = v.x;
+            vals[i + 1] = v.y;
+            vals[i + 2] = v.z;
+          }
+          newTracks.push(new THREE.VectorKeyframeTrack(`${dst.name}.position`, track.times.slice(), vals));
+        }
+      }
+      if (newTracks.length === 0) return rawClip;
+      return new THREE.AnimationClip(rawClip.name, rawClip.duration, newTracks);
+    }
+
+    function appendClipsToActiveModel(clips, sourceLabel, autoPlayLast = false, retargetSourceRoot = null) {
+      if (!activeRoot || !clips || clips.length === 0) return 0;
+      if (!glbMixer) glbMixer = new THREE.AnimationMixer(activeRoot);
+      let added = 0;
+      clips.forEach((rawClip, i) => {
+        if (!rawClip || !rawClip.tracks || rawClip.tracks.length === 0) return;
+        const clip = retargetSourceRoot ? retargetClipToActive(rawClip, retargetSourceRoot) : rawClip.clone();
+        clip.name = cleanClipName(clip, sourceLabel, loadedClips.length + i);
+        loadedClips.push(clip);
+        const action = glbMixer.clipAction(clip);
+        const idx = glbActions.length;
+        glbActions.push(action);
+
+        const btn = document.createElement('button');
+        btn.textContent = clip.name;
+        btn.title = `${clip.name} (${clip.duration.toFixed(2)}s)`;
+        btn.addEventListener('click', () => playActionIndex(idx));
+        glbAnimButtons.appendChild(btn);
+        added++;
+      });
+      if (added > 0) {
+        if (!currentAction) {
+          playActionIndex(0);
+        } else if (autoPlayLast) {
+          playActionIndex(glbActions.length - 1);
+        }
+      }
+      refreshHeader();
+      return added;
+    }
+
+    function resetActiveScene(root, format, label, url) {
+      while (glbContainer.children.length) glbContainer.remove(glbContainer.children[0]);
+      activeRoot = root;
+      activeFormat = format;
+      currentGlbLabel = label;
+      currentGlbUrl = url;
+      glbMixer = null;
+      glbActions = [];
+      loadedClips = [];
+      currentAction = null;
+      glbAnimButtons.innerHTML = '';
+      glbContainer.add(root);
+      activeBindData = captureBindData(root);
+    }
+
+    const gltfLoader = new GLTFLoader();
+    const fbxLoader = new FBXLoader();
+
+    function loadGlbUrl(url, label = 'modelo.glb') {
+      statusEl.textContent = `Cargando ${label}...`;
+      return new Promise((resolve) => {
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            const root = gltf.scene;
+            normalizeModelToPedestal(root);
+            root.traverse((obj) => {
+              if (obj.isMesh) {
+                obj.castShadow = true;
+                obj.receiveShadow = true;
+                if (obj.isSkinnedMesh) obj.frustumCulled = false;
+                if (obj.material) {
+                  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                  mats.forEach((m) => {
+                    m.wireframe = wireEnabled;
+                    if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+                  });
+                }
+              }
+            });
+            resetActiveScene(root, 'glb', label, url);
+            appendClipsToActiveModel(gltf.animations || [], label, false);
+            if (glbMixer && glbActions.length > 0) {
+              if (initAnimParam !== null) {
+                const idx = Math.max(0, Math.min(glbActions.length - 1, parseInt(initAnimParam, 10) || 0));
+                playActionIndex(idx, true);
+              }
+              if (initTimeParam !== null) {
+                const tSec = parseFloat(initTimeParam) || 0;
+                glbMixer.setTime(tSec);
+                root.updateMatrixWorld(true);
+              }
+            }
+            window.__GLB_LOADED__ = true;
+            statusEl.textContent = `OK: ${label} cargado`;
+            refreshHeader();
+            resolve(true);
+          },
+          undefined,
+          (err) => {
+            console.warn('No se pudo cargar GLB:', err);
+            statusEl.textContent = `Error al cargar ${label}`;
+            resolve(false);
+          }
+        );
+      });
+    }
+
+    function loadFbxUrl(url, label = 'mixamo.fbx', animOnlyForced = false) {
+      statusEl.textContent = `Cargando ${label}...`;
+      return new Promise((resolve) => {
+        fbxLoader.load(
+          url,
+          async (fbx) => {
+            let hasMesh = false;
+            fbx.traverse((obj) => { if (obj.isMesh) hasMesh = true; });
+            const clips = fbx.animations || [];
+
+            if (animOnlyForced || !hasMesh) {
+              if (!activeRoot) {
+                statusEl.textContent = `Primero carga un modelo .glb o .fbx (With Skin) antes de añadir animaciones.`;
+                resolve(false);
+                return;
+              }
+              const added = appendClipsToActiveModel(clips, label, true, fbx);
+              statusEl.textContent = added > 0
+                ? `OK: +${added} animación retargeteada (${label})`
+                : `Aviso: ${label} no contiene pistas de animación.`;
+              resolve(added > 0);
+              return;
+            }
+
+            normalizeModelToPedestal(fbx);
+            fbx.traverse((obj) => {
+              if (obj.isMesh) {
+                obj.castShadow = true;
+                obj.receiveShadow = true;
+                obj.frustumCulled = false;
+              }
+            });
+
+            resetActiveScene(fbx, 'fbx', label, url);
+            await applyFbxPbrMode(fbx, reattachPbrEnabled);
+            const added = appendClipsToActiveModel(clips, label, false);
+            window.__GLB_LOADED__ = true;
+            statusEl.textContent = `OK: ${label} cargado (${added} anim, PBR ${reattachPbrEnabled ? 'calibrado' : 'original'})`;
+            refreshHeader();
+            resolve(true);
+          },
+          undefined,
+          (err) => {
+            console.warn('No se pudo cargar FBX:', err);
+            statusEl.textContent = `Error al cargar ${label}`;
+            resolve(false);
+          }
+        );
+      });
+    }
+
+    async function handleIncomingFiles(fileList, animOnly = false) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+      // Cargar archivos mas grandes primero para que el FBX "With Skin" monte el esqueleto antes que los "Without Skin"
+      const ordered = animOnly ? files : [...files].sort((a, b) => b.size - a.size);
+      for (const f of ordered) {
+        const url = URL.createObjectURL(f);
+        if (/\.fbx$/i.test(f.name)) {
+          await loadFbxUrl(url, f.name, animOnly);
+        } else if (/\.(glb|gltf)$/i.test(f.name)) {
+          if (animOnly) {
+            await new Promise((resolve) => {
+              gltfLoader.load(
+                url,
+                (gltf) => {
+                  const added = appendClipsToActiveModel(gltf.animations || [], f.name, true, gltf.scene);
+                  statusEl.textContent = `OK: +${added} animación retargeteada (${f.name})`;
+                  resolve(true);
+                },
+                undefined,
+                () => resolve(false)
+              );
+            });
+          } else {
+            await loadGlbUrl(url, f.name);
+          }
+        }
+      }
+    }
+
+    if (fbxFileParam) {
+      loadFbxUrl(fbxFileParam, fbxFileParam.split('/').pop().split('?')[0], false);
+    } else {
+      loadGlbUrl(glbFileParam, glbFileParam.split('/').pop().split('?')[0]);
+    }
+
+    // Eventos UI
+    const fileInput = document.getElementById('fileInput');
+    const animInput = document.getElementById('animInput');
+    document.getElementById('btnLoadFile').addEventListener('click', () => fileInput.click());
+    btnAddAnim.addEventListener('click', () => animInput.click());
+    fileInput.addEventListener('change', (e) => {
+      handleIncomingFiles(e.target.files, false);
+      fileInput.value = '';
+    });
+    animInput.addEventListener('change', (e) => {
+      handleIncomingFiles(e.target.files, true);
+      animInput.value = '';
+    });
+
+    document.getElementById('chkReattachPbr').addEventListener('change', (e) => {
+      reattachPbrEnabled = e.target.checked;
+      if (activeFormat === 'fbx' && activeRoot) {
+        applyFbxPbrMode(activeRoot, reattachPbrEnabled);
+        statusEl.textContent = `Material FBX: ${reattachPbrEnabled ? 'PBR calibrado 2048×2048' : 'Original de Mixamo'}`;
+      }
+    });
+
+    speedSlider.addEventListener('input', () => {
+      animSpeed = parseFloat(speedSlider.value);
+      speedVal.textContent = `${animSpeed.toFixed(1)}×`;
+    });
+
+    btnPause.addEventListener('click', () => {
+      animPaused = !animPaused;
+      btnPause.textContent = animPaused ? 'Reanudar' : 'Pausar';
+    });
+
+    const stageEl = document.getElementById('stage');
+    stageEl.addEventListener('dragover', (e) => { e.preventDefault(); stageEl.classList.add('dragover'); });
+    stageEl.addEventListener('dragleave', () => stageEl.classList.remove('dragover'));
+    stageEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      stageEl.classList.remove('dragover');
+      handleIncomingFiles(e.dataTransfer?.files, false);
+    });
+
+    const LIGHT_PRESETS = {
+      studio: { bg: 0x11172a, key: 0xfff5e6, keyI: 2.0, rim: 0x7dd3fc, rimI: 1.05, hemiSky: 0xf3f7ff, hemiI: 0.85 },
+      sunset: { bg: 0x241421, key: 0xffa35c, keyI: 2.5, rim: 0xff5e7e, rimI: 1.35, hemiSky: 0xffd2a6, hemiI: 0.75 },
+      night:  { bg: 0x070b17, key: 0x9ec5ff, keyI: 1.4, rim: 0x22d3ee, rimI: 2.1,  hemiSky: 0x4b689c, hemiI: 0.60 },
+    };
+
+    function setLightPreset(name) {
+      const p = LIGHT_PRESETS[name] || LIGHT_PRESETS.studio;
+      scene.background.setHex(p.bg);
+      if (scene.fog) scene.fog.color.setHex(p.bg);
+      keyLight.color.setHex(p.key);
+      keyLight.intensity = p.keyI;
+      rimLight.color.setHex(p.rim);
+      rimLight.intensity = p.rimI;
+      hemiLight.color.setHex(p.hemiSky);
+      hemiLight.intensity = p.hemiI;
+    }
+
+    const lightBtns = document.querySelectorAll('#lightButtons button');
+    lightBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lightBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        setLightPreset(btn.dataset.light);
+      });
+    });
+
+    const camBtns = document.querySelectorAll('#camButtons button');
+    camBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cam;
+        const pos = ANGLES[key] || ANGLES['3q'];
+        camBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        camera.position.copy(pos);
+        controls.target.copy(key === 'face' ? new THREE.Vector3(0, 1.24, 0) : DEFAULT_TARGET);
+        controls.autoRotate = false;
+        document.getElementById('chkRotate').checked = false;
+        controls.update();
+      });
+    });
+
+    const styleBtns = document.querySelectorAll('#styleButtons button');
+    function setRenderStyle(style) {
+      const isAnime = style === 'anime';
+      scene.environmentIntensity = isAnime ? 0.25 : 0.55;
+      renderer.toneMappingExposure = isAnime ? 1.12 : 1.02;
+      hemiLight.intensity = isAnime ? 1.35 : 0.85;
+      keyLight.intensity = isAnime ? 1.45 : 2.0;
+      fillLight.intensity = isAnime ? 1.10 : 0.85;
+      rimLight.intensity = isAnime ? 1.55 : 1.05;
+    }
+    styleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        styleBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        setRenderStyle(btn.dataset.style);
+      });
+    });
+
+    document.getElementById('chkRotate').addEventListener('change', (e) => {
+      controls.autoRotate = e.target.checked;
+    });
+    document.getElementById('chkWire').addEventListener('change', (e) => {
+      wireEnabled = e.target.checked;
+      applyWireframe(glbContainer, wireEnabled);
+    });
+    document.getElementById('chkGrid').addEventListener('change', (e) => {
+      floorGroup.visible = e.target.checked;
+    });
+    document.getElementById('btnResetCam').addEventListener('click', () => {
+      camera.position.copy(DEFAULT_CAM);
+      controls.target.copy(DEFAULT_TARGET);
+      controls.update();
+    });
+
+    document.getElementById('btnExportGlb').addEventListener('click', () => {
+      if (activeFormat === 'glb' && loadedClips.length === 0 && currentGlbUrl) {
+        const a = document.createElement('a');
+        a.href = currentGlbUrl;
+        a.download = currentGlbLabel || 'naluffy-ai.glb';
+        a.click();
+        statusEl.textContent = `Descargando ${currentGlbLabel}...`;
+        return;
+      }
+      if (!activeRoot) return;
+      statusEl.textContent = `Exportando .glb con ${loadedClips.length} animaciones...`;
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        activeRoot,
+        (result) => {
+          const blob = new Blob([result], { type: 'model/gltf-binary' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const stem = (CHARACTERS[activeCharKey] || CHARACTERS.naluffy).exportStem;
+          a.download = loadedClips.length > 0 ? `${stem}-mixamo-animated.glb` : `${stem}-exported.glb`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          statusEl.textContent = `OK: .glb exportado (${(blob.size / 1024).toFixed(1)} KB, ${loadedClips.length} anim)`;
+        },
+        (err) => {
+          console.error(err);
+          statusEl.textContent = `Error al exportar: ${err?.message || err}`;
+        },
+        { binary: true, animations: loadedClips }
+      );
+    });
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    controls.update();
+    renderer.render(scene, camera);
+
+    let last = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!captureMode && glbMixer && !animPaused) {
+        glbMixer.update(dt * animSpeed);
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

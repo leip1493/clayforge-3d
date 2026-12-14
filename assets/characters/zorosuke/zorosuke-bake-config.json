@@ -1,0 +1,103 @@
+{
+  "name": "Zorosuke_Hunyuan3D_PBR",
+  "obj": "zorosuke-hunyuan-clean.obj",
+  "out_glb": "zorosuke-ai.glb",
+  "out_albedo": "zorosuke-uv-atlas.png",
+  "out_mr": "zorosuke-pbr-mr.png",
+  "atlas_size": 2048,
+  "z_size": 768,
+  "white_thr": 242,
+  "fg_erode": 2,
+  "view_dilate": 28,
+  "uv_dilate": 16,
+  "views": {
+    "front": "zorosuke-front-aligned.jpg",
+    "back": "zorosuke-back-aligned.jpg",
+    "right": "zorosuke-side-right.jpg",
+    "left": "zorosuke-side-left.jpg",
+    "top": "zorosuke-top.jpg"
+  },
+  "cleanup_patches": [],
+  "tilted_hat_frame": null,
+  "face_priority_box": {
+    "abs_x_max": 0.28,
+    "y": [1.24, 1.62],
+    "z_min": 0.12,
+    "front_mult": 3.0,
+    "side_mult": 0.35
+  },
+  "sole_bottom": {
+    "y_max": 0.035,
+    "ny_max": -0.45,
+    "rgb": [54, 48, 45]
+  },
+  "pbr_defaults": {
+    "roughness": 0.85,
+    "metallic": 0.0
+  },
+  "pbr_regions": [
+    {
+      "name": "skin",
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "color": {
+        "r_min": 150,
+        "g_min": 100,
+        "b_min": 70,
+        "r_gt_g": true,
+        "g_gt_b": true,
+        "r_minus_g_max": 64,
+        "r_minus_b_min": 22
+      }
+    },
+    {
+      "name": "hair",
+      "roughness": 0.50,
+      "metallic": 0.04,
+      "boxes": [{ "y": [1.56, 1.98] }],
+      "color": {
+        "g_gt_r": true,
+        "g_min": 115,
+        "g_minus_b_min": 18
+      }
+    },
+    {
+      "name": "bandana",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "boxes": [{ "y": [1.18, 1.73] }],
+      "color": {
+        "chroma_max": 24,
+        "luma_max": 95
+      }
+    },
+    {
+      "name": "sandals_leather",
+      "roughness": 0.52,
+      "metallic": 0.03,
+      "boxes": [{ "y": [0.00, 0.25] }],
+      "color": {
+        "luma_max": 115
+      }
+    },
+    {
+      "name": "gold_earrings",
+      "roughness": 0.24,
+      "metallic": 0.88,
+      "boxes": [{ "x": [0.19, 0.33], "y": [1.22, 1.42], "z": [-0.12, 0.16] }],
+      "color": {
+        "r_min": 120,
+        "g_min": 90,
+        "b_max": 100,
+        "r_minus_b_min": 35
+      }
+    },
+    {
+      "name": "sharingan_eye",
+      "roughness": 0.18,
+      "metallic": 0.0,
+      "exclude_tags": ["skin", "bandana"],
+      "boxes": [{ "x": [-0.23, -0.04], "y": [1.43, 1.535], "z": [0.21, 1.0] }]
+    }
+  ]
+}

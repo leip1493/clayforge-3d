@@ -1,0 +1,3309 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Guía visual interactiva paso a paso que explica cómo convertir un dibujo 2D en un personaje 3D animado con herramientas gratuitas." />
+  <title>Cómo nace un Personaje 3D por $0 — Guía Visual Interactiva</title>
+  <link rel="preload" as="image" href="./guide-webp/sakumi/apose.webp" fetchpriority="high" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-grad: radial-gradient(circle at 18% 8%, #1a2852 0%, #0b1020 55%, #070b16 100%);
+      --panel: #131c36;
+      --card: #192445;
+      --card-soft: rgba(25, 36, 69, 0.8);
+      --ctrl: #0d1428;
+      --border: #2a3b70;
+      --border-hi: #4864b8;
+      --text: #eef2ff;
+      --muted: #a6b4dd;
+      --accent: #ffb02e;
+      --accent-soft: rgba(255, 176, 46, 0.14);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --green: #38d9a9;
+      --green-soft: rgba(56, 217, 169, 0.14);
+      --violet: #a78bfa;
+      --radius: 15px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-repeat: no-repeat;
+      background-attachment: scroll;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      line-height: 1.48;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible, a:focus-visible, summary:focus-visible,
+    .term:focus-visible, .qa-item:focus-visible, .trio-card:focus-visible,
+    .char-launch-card:focus-visible, .rig-zone:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    code {
+      background: rgba(13, 20, 40, 0.85);
+      border: 1px solid rgba(42, 59, 112, 0.8);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 0.88em;
+      word-break: break-word;
+    }
+
+    /* ================= APP SHELL (NO VERTICAL SCROLL ON DESKTOP) ================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    /* ================= TOP HEADER ================= */
+    .topbar {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: rgba(11, 16, 32, 0.94);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: 0.2px;
+      min-width: 0;
+    }
+    .brand-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      box-shadow: 0 0 12px rgba(255, 176, 46, 0.7);
+    }
+    .brand small {
+      display: block;
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .char-switcher {
+      display: inline-flex;
+      background: var(--ctrl);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .char-switcher button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      min-height: 30px;
+      border-radius: 999px;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .char-switcher button.active {
+      background: var(--accent);
+      color: #141008;
+      box-shadow: 0 2px 10px rgba(255, 176, 46, 0.35);
+    }
+    .char-switcher button:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      min-height: 34px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, filter 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--cyan);
+    }
+    @media (hover: hover) {
+      .btn:hover { transform: translateY(-1px); }
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ff8f1f);
+      color: #140f05;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 5px 18px rgba(255, 176, 46, 0.28);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+    .btn-cyan {
+      background: var(--cyan-soft);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+    }
+    .btn-cyan:hover { background: rgba(34, 211, 238, 0.22); }
+
+    /* ================= PROGRESS RAIL ================= */
+    .progress-rail {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 14px 4px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: rgba(19, 28, 54, 0.78);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+    .step-pill .num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--ctrl);
+      color: var(--muted);
+    }
+    .step-pill:hover { border-color: var(--border-hi); color: var(--text); }
+    .step-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .step-pill.active .num { background: var(--accent); color: #141008; }
+    .step-pill.done .num { background: var(--green); color: #072219; }
+
+    /* ================= STAGE / DECK ================= */
+    .deck {
+      width: 100%;
+      max-width: 1520px;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 8px 18px 12px;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      touch-action: pan-y;
+    }
+    .slide {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      animation: fadeSlide 0.22s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .slide-header-main {
+      min-width: 0;
+      flex: 1 1 480px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      line-height: 1.3;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .eyebrow.amber { color: var(--accent); background: var(--accent-soft); border-color: rgba(255, 176, 46, 0.35); }
+    .eyebrow.green { color: var(--green); background: var(--green-soft); border-color: rgba(56, 217, 169, 0.35); }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(20px, 2.5vw, 31px);
+      line-height: 1.16;
+      letter-spacing: -0.35px;
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: clamp(19px, 2.2vw, 27px);
+      line-height: 1.18;
+      letter-spacing: -0.25px;
+    }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--text); }
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 960px;
+    }
+
+    /* ================= LAYOUT GRIDS ================= */
+    /* Visual-first wide split on desktop: 38% explanation / 62% BIG visual canvas */
+    .grid-stage {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.78fr) minmax(0, 1.22fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: rgba(22, 32, 61, 0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-top-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.62fr);
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+    .hero-top-split .analogy-box {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hero-mini-ba {
+      background: rgba(13, 20, 40, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 9px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-mini-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      text-align: center;
+    }
+    .hero-mini-step img {
+      width: 58px;
+      height: 58px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #f4f6fb;
+      border: 1px solid rgba(166, 180, 221, 0.28);
+      cursor: zoom-in;
+    }
+    .hero-mini-step.clay img { background: #edf0f7; }
+    .hero-mini-step span {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .hero-mini-arrow {
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .card-visual {
+      padding: 12px 13px;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .analogy-box {
+      background: linear-gradient(135deg, rgba(255, 176, 46, 0.13), rgba(34, 211, 238, 0.08));
+      border: 1px solid rgba(255, 176, 46, 0.36);
+      border-left: 4px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .analogy-box .tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+    .analogy-box p {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--text);
+    }
+
+    .simple-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .simple-list li {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      background: rgba(13, 20, 40, 0.58);
+      border: 1px solid rgba(42, 59, 112, 0.72);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.4px;
+      color: #e4eaff;
+    }
+    .simple-list .ico {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11.5px;
+      margin-top: 1px;
+    }
+
+    /* ================= COMPACT SUB-TABS FOR LEFT COLUMN ================= */
+    .info-switcher {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--ctrl);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 9px;
+      align-self: flex-start;
+      flex-wrap: wrap;
+    }
+    .info-switcher button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.8px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .info-switcher button.active {
+      background: var(--cyan-soft);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.45);
+    }
+    .info-pane { display: none; }
+    .info-pane.active { display: block; }
+
+    /* ================= TECH & TOOL LINKS ================= */
+    .tech-card-inline {
+      background: rgba(11, 16, 32, 0.74);
+      border: 1px solid rgba(167, 139, 250, 0.36);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12.8px;
+      color: #d6deff;
+    }
+    .tools-box {
+      margin-top: 9px;
+      padding: 9px 11px;
+      background: rgba(13, 20, 40, 0.78);
+      border: 1px solid rgba(56, 217, 169, 0.35);
+      border-radius: 11px;
+    }
+    .tools-box .lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .tool-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tool-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(56, 217, 169, 0.1);
+      border: 1px solid rgba(56, 217, 169, 0.38);
+      color: #dffef4;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .tool-link:hover { background: rgba(56, 217, 169, 0.22); border-color: var(--green); }
+    .tool-link small { font-weight: 500; color: var(--muted); font-size: 11.2px; }
+    .inline-ext {
+      color: var(--green);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+    }
+    .inline-ext:hover { color: #ffffff; }
+
+    /* ================= INLINE GLOSSARY TERMS ================= */
+    .term {
+      color: var(--cyan);
+      border-bottom: 1.5px dashed rgba(34, 211, 238, 0.8);
+      background: rgba(34, 211, 238, 0.09);
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    @media (hover: hover) { .term { cursor: help; } }
+    .term:hover, .term:focus-visible { background: rgba(34, 211, 238, 0.25); color: #ffffff; }
+
+    .terms-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid rgba(42, 59, 112, 0.7);
+      align-items: center;
+    }
+    .terms-row .lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .term-chip {
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: var(--ctrl);
+      color: var(--cyan);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .term-chip:hover { background: var(--cyan-soft); border-color: var(--cyan); }
+
+    /* ================= BIG VISUAL STAGE & BEFORE / AFTER ================= */
+    .visual-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--ctrl);
+      color: var(--muted);
+      padding: 6px 10px;
+      min-height: 32px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+    .tab-btn:hover:not(.active) { border-color: var(--border-hi); color: var(--text); }
+
+    .zoom-btn {
+      border: 1px solid rgba(255, 176, 46, 0.45);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: 8px;
+      font-size: 11.8px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .zoom-btn:hover { background: rgba(255, 176, 46, 0.25); }
+
+    .media-frame {
+      background: #0a0f1e;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .media-stage-body {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b274b 0%, #0b1020 100%);
+      overflow: hidden;
+    }
+    .media-frame.light-bg .media-stage-body { background: #f4f6fb; }
+    .media-frame.clay-bg .media-stage-body { background: #edf0f7; }
+
+    .media-stage-body img.hero-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+
+    /* Big side-by-side Before -> Tool -> After inside visual showcase */
+    .ba-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 12px;
+      background: rgba(11, 16, 32, 0.94);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+    .ba-banner-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ba-tool-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 176, 46, 0.45);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .ba-tool-pill:hover { background: rgba(255, 176, 46, 0.25); color: #fff; }
+
+    .ba-pair {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px;
+      background: var(--border);
+    }
+    .ba-pair.s2-ratio {
+      grid-template-columns: minmax(0, 0.56fr) minmax(0, 1.44fr);
+    }
+    .ba-pair.s1-ratio {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    .ba-pane {
+      position: relative;
+      background: #f4f6fb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 26px 6px 6px;
+      overflow: hidden;
+    }
+    .ba-pane.dark-bg { background: radial-gradient(circle at center, #19264a 0%, #0a0f1e 100%); }
+    .ba-pane.clay-bg { background: #edf0f7; }
+    .ba-pane img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+    .ba-pane-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      z-index: 2;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: rgba(11, 16, 32, 0.9);
+      color: #eef2ff;
+      border: 1px solid rgba(166, 180, 221, 0.35);
+      pointer-events: none;
+    }
+    .ba-pane-tag.after {
+      background: rgba(7, 34, 25, 0.94);
+      color: var(--green);
+      border-color: rgba(56, 217, 169, 0.55);
+    }
+
+    /* Interactive 1:1 Curtain Slider (Antes / Después superpuesto) */
+    .curtain-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 260px;
+      background: #f4f6fb;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+    .curtain-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .curtain-before-layer {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 50% 0 0);
+      background: #f4f6fb;
+    }
+    .curtain-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .curtain-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #140f05;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .curtain-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      margin: 0;
+      cursor: ew-resize;
+      z-index: 5;
+    }
+    .curtain-wrap:has(.curtain-range:focus-visible) .curtain-divider,
+    .curtain-range:focus-visible + .curtain-divider {
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .curtain-wrap:has(.curtain-range:focus-visible) .curtain-knob {
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.65), 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .media-caption {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: rgba(13, 20, 40, 0.95);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(56, 217, 169, 0.35);
+    }
+    .badge-pill.amber { background: var(--accent-soft); color: var(--accent); border-color: rgba(255, 176, 46, 0.35); }
+    .badge-pill.cyan { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(34, 211, 238, 0.35); }
+
+    .stats-row {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(13, 20, 40, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 14.5px; font-weight: 800; color: var(--accent); }
+    .stat-box .lbl { font-size: 11.5px; color: var(--muted); }
+
+    /* ================= HERO ROADMAP & TOOLS ================= */
+    .roadmap-card {
+      background: rgba(13, 20, 40, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      text-align: left;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .roadmap-card:hover {
+      border-color: var(--accent);
+      background: rgba(25, 36, 69, 0.9);
+    }
+    @media (hover: hover) {
+      .roadmap-card:hover { transform: translateY(-2px); }
+    }
+    .roadmap-card .st-num {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .roadmap-card .st-title { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .roadmap-card .st-desc { font-size: 12.5px; color: var(--muted); }
+
+    .trio-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .trio-card {
+      background: rgba(13, 20, 40, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+      min-width: 0;
+    }
+    .trio-card:hover, .trio-card.selected {
+      border-color: var(--accent);
+      background: rgba(255, 176, 46, 0.1);
+    }
+    .trio-card img {
+      flex: 0 0 auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: #f1f4fa;
+      border: 1px solid var(--border);
+    }
+    .trio-card .name { font-weight: 800; font-size: 13.8px; }
+    .trio-card .meta { font-size: 11.5px; color: var(--muted); }
+
+    /* ================= INTERACTIVE PBR LAB ================= */
+    .pbr-lab {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      background: rgba(13, 20, 40, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .pbr-sphere {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset -10px -12px 20px rgba(0, 0, 0, 0.48);
+      transition: background 0.32s ease;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .meter-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; margin-top: 5px; }
+    .meter-row span:first-child { width: 74px; color: var(--muted); font-weight: 600; }
+    .meter-bar { flex: 1; height: 6px; background: #0b1020; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .meter-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--accent)); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* ================= QA CHECKLIST ================= */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .qa-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: rgba(13, 20, 40, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      font-size: 12.2px;
+    }
+    .qa-item.checked { border-color: rgba(56, 217, 169, 0.55); background: rgba(56, 217, 169, 0.08); }
+    .qa-box {
+      width: 17px; height: 17px; border-radius: 5px;
+      border: 1px solid var(--green);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #062118; background: var(--green);
+      font-size: 10.5px; font-weight: 900; flex: 0 0 auto; margin-top: 2px;
+    }
+    .qa-item:not(.checked) .qa-box { background: transparent; color: transparent; border-color: var(--muted); }
+
+    /* ================= RIG INTERACTIVE DIAGRAM ================= */
+    .rig-wrap {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      background: rgba(13, 20, 40, 0.74);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .rig-svg { width: 120px; height: 162px; }
+    .rig-zone { cursor: pointer; transition: filter 0.16s ease; }
+    .rig-zone:hover { filter: brightness(1.28); }
+    .rig-zone.active { filter: brightness(1.42) drop-shadow(0 0 6px rgba(255, 255, 255, 0.45)); }
+    .rig-info {
+      background: rgba(25, 36, 69, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .rig-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .rig-pill {
+      border: 1px solid var(--border); background: var(--ctrl); color: var(--muted);
+      border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 700;
+    }
+    .rig-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+    /* ================= GLOSSARY VIEW & DRAWER ================= */
+    .glossary-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      width: 100%;
+      background: var(--ctrl);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .g-card {
+      background: rgba(13, 20, 40, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+    .g-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .g-title { font-size: 14px; font-weight: 800; color: var(--cyan); }
+    .g-stage { font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .g-simple { font-size: 12.8px; color: var(--text); margin: 0 0 5px; }
+    .g-analogy { font-size: 12px; color: var(--muted); margin: 0; padding-top: 5px; border-top: 1px dashed rgba(42, 59, 112, 0.7); }
+    .g-analogy strong { color: var(--green); }
+    .g-pro { font-size: 11.5px; color: #c7d2fe; margin: 5px 0 0; padding: 5px 7px; background: rgba(167, 139, 250, 0.08); border-left: 2px solid var(--violet); border-radius: 5px; }
+
+    /* Drawer modal */
+    .drawer-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(4, 7, 15, 0.72);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(520px, 100vw); height: 100%;
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      box-shadow: -16px 0 40px rgba(0, 0, 0, 0.55);
+    }
+    .drawer-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .drawer-body {
+      padding: 12px 16px 24px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    /* Quick Term Hover/Tap Popover */
+    .term-toast {
+      position: fixed; top: 0; left: 0;
+      width: min(410px, calc(100vw - 24px));
+      max-height: calc(100dvh - 90px);
+      overflow-y: auto; overscroll-behavior: contain;
+      background: rgba(16, 25, 51, 0.98);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--cyan);
+      border-radius: 13px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+      z-index: 95;
+      opacity: 0; pointer-events: none;
+      transform: translateY(6px) scale(0.98);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .term-toast.show { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .term-toast-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
+
+    /* ================= FULLSCREEN LIGHTBOX ================= */
+    .lightbox-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 8, 18, 0.92);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: none; flex-direction: column; padding: 14px;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .lightbox-stage {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(13, 20, 40, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 10px;
+    }
+    .lightbox-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      border-radius: 8px;
+      background: #f4f6fb;
+    }
+    .lightbox-stage.dark-bg img { background: transparent; }
+
+    /* ================= FINAL CTA ================= */
+    .final-hero {
+      text-align: center;
+      padding: 18px 18px;
+      background: linear-gradient(155deg, rgba(25, 36, 69, 0.92), rgba(13, 20, 40, 0.94));
+      border: 1px solid var(--border-hi);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .final-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 16px;
+      text-align: left;
+    }
+    .char-launch-card {
+      background: rgba(11, 16, 32, 0.82);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    }
+    .char-launch-card:hover { border-color: var(--cyan); }
+    @media (hover: hover) {
+      .char-launch-card:hover { transform: translateY(-2px); }
+    }
+    .char-launch-card.selected { border-color: var(--accent); background: rgba(255, 176, 46, 0.09); }
+    .char-launch-card img {
+      width: 100%; height: 190px; object-fit: contain;
+      border-radius: 10px; background: #10182f; margin-bottom: 8px;
+    }
+    .launch-actions { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-launch-big { padding: 11px 20px; font-size: 14.5px; border-radius: 11px; }
+
+    /* ================= BOTTOM NAV BAR ================= */
+    .bottom-nav {
+      flex: 0 0 auto;
+      z-index: 45;
+      position: relative;
+      background: rgba(11, 16, 32, 0.96);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 18px max(8px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-progress-track {
+      position: absolute; left: 0; right: 0; top: 0; height: 2.5px;
+      background: rgba(42, 59, 112, 0.45); pointer-events: none;
+    }
+    .nav-progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--accent));
+      transition: width 0.24s ease;
+    }
+    .nav-status { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 9px; text-align: center; }
+    .nav-status strong { color: var(--text); }
+    .kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border-hi); background: var(--ctrl);
+      font-size: 10.5px; color: var(--muted);
+    }
+
+    /* ================= DESKTOP ZERO-VERTICAL-SCROLL MODE ================= */
+    @media (min-width: 960px) and (min-height: 640px) {
+      .app-shell {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .deck {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .slide.active {
+        height: 100%;
+        min-height: 0;
+      }
+      .slide-header { flex: 0 0 auto; }
+      .grid-stage, .hero-card-wrap, .final-hero, .glossary-card-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .grid-stage > .card {
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+      .grid-stage > .card-visual {
+        overflow: hidden;
+      }
+      .hero-card-wrap {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+      .glossary-card-wrap {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .glossary-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .final-hero {
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+    }
+
+    @media (min-width: 960px) and (max-height: 760px) and (min-height: 640px) {
+      .topbar { padding: 6px 16px; }
+      .progress-rail { padding: 5px 12px 2px; }
+      .deck { padding: 6px 16px 8px; }
+      .slide-header { margin-bottom: 5px; }
+      .slide-header h1 { font-size: clamp(19px, 2.2vw, 26px); margin-bottom: 2px; }
+      .slide-header .subtitle { font-size: 13px; }
+      .card { padding: 11px 13px; }
+      .hero-card-wrap { padding: 10px 13px; }
+      .hero-top-split { margin-bottom: 7px; }
+      .hero-mini-step img { width: 46px; height: 46px; }
+      .grid-6 { gap: 7px; }
+      .roadmap-card { padding: 9px 11px; gap: 3px; }
+      .tools-box { margin-top: 6px; padding: 7px 10px; }
+      .trio-strip { margin-top: 7px; gap: 8px; }
+      .trio-card { padding: 7px 10px; }
+      .trio-card img { width: 46px; height: 46px; }
+      .analogy-box { padding: 8px 10px; margin-bottom: 7px; }
+      .analogy-box p { font-size: 13px; }
+      .simple-list { gap: 5px; }
+      .simple-list li { padding: 6px 8px; font-size: 12.8px; }
+      .pbr-lab { padding: 7px 10px; margin-top: 6px; grid-template-columns: 74px minmax(0, 1fr); }
+      .pbr-sphere { width: 70px; height: 70px; }
+      .terms-row { padding-top: 6px; }
+      .final-cards { margin: 8px 0 10px; gap: 10px; }
+      .char-launch-card { padding: 9px 10px; }
+      .char-launch-card img { height: clamp(112px, 18vh, 155px); }
+    }
+
+    /* ================= RESPONSIVE TABLET + PIXEL 6 (412px) + IFRAME ================= */
+    @media (max-width: 959px) {
+      .app-shell { padding-bottom: 64px; }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; }
+      .grid-stage { grid-template-columns: 1fr; }
+      /* On mobile/Pixel 6, show BIG visual comparison FIRST before text */
+      .grid-stage > .card-visual { order: -1; }
+      .hero-top-split { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .media-stage-body { min-height: 250px; max-height: 390px; }
+      .ba-pair { min-height: 230px; max-height: 360px; }
+      .curtain-wrap { min-height: 280px; }
+    }
+
+    @media (max-width: 860px) {
+      .progress-rail {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        padding: 8px 12px 5px;
+      }
+      .progress-rail::-webkit-scrollbar { display: none; }
+      .step-pill { min-height: 34px; scroll-snap-align: center; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { position: static; padding: 9px 12px; gap: 7px; }
+      .topbar-controls { width: 100%; justify-content: space-between; gap: 6px; }
+      .char-switcher { flex: 1 1 100%; justify-content: space-between; }
+      .char-switcher button { flex: 1; min-height: 36px; padding: 6px 8px; }
+      .topbar-controls > .btn { flex: 1 1 0; min-height: 36px; }
+      .deck { padding: 8px 11px 16px; }
+      .grid-6, .final-cards, .trio-strip, .glossary-grid { grid-template-columns: 1fr; }
+      .qa-grid { grid-template-columns: 1fr; }
+      .pbr-lab, .rig-wrap { grid-template-columns: 1fr; justify-items: center; }
+      .rig-wrap > div, .pbr-lab > div { width: 100%; }
+      .nav-kbd-hint, .nav-slide-title { display: none !important; }
+      .btn-launch-big { width: 100%; }
+      .search-input { font-size: 16px; }
+      .char-launch-card img { height: 155px; }
+      .tab-btn, .zoom-btn { min-height: 40px; padding: 7px 11px; }
+      .term-chip, .rig-pill { min-height: 36px; padding: 6px 10px; }
+      .step-pill { min-height: 38px; }
+      .term { padding: 2px 6px; border-radius: 6px; }
+    }
+
+    @media (pointer: coarse) {
+      .tab-btn, .zoom-btn { min-height: 40px; }
+      .term-chip, .rig-pill { min-height: 36px; padding: 6px 10px; }
+      .step-pill { min-height: 38px; }
+    }
+
+    /* Pixel 6 portrait (~412px) and narrower (360-430px) */
+    @media (max-width: 560px) {
+      .topbar, .bottom-nav, .term-toast, .drawer-backdrop, .lightbox-backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      h1 { font-size: 21px; }
+      h2 { font-size: 19px; }
+      .subtitle { font-size: 13.5px; }
+      .card { padding: 12px; border-radius: 13px; }
+      .card-visual { padding: 10px; gap: 8px; }
+      .g-simple { font-size: 13.5px; }
+      .simple-list li { font-size: 13.8px; }
+      .hero-mini-ba { padding: 6px; gap: 4px; }
+      .hero-mini-step img { width: 46px; height: 46px; }
+      .hero-mini-step span { font-size: 10px; }
+      .ba-pair.s2-ratio, .ba-pair.s1-ratio { grid-template-columns: 1fr; max-height: none; }
+      .ba-pane { padding: 22px 4px 4px; }
+      .ba-banner { padding: 5px 8px; gap: 5px; font-size: 11px; }
+      .ba-pair:not(.s2-ratio):not(.s1-ratio) .ba-pane img { height: 185px; }
+      .ba-pair.s2-ratio .ba-pane img, .ba-pair.s1-ratio .ba-pane img { max-height: 152px; height: auto; }
+      .curtain-wrap { min-height: 295px; }
+      .media-stage-body { min-height: 220px; max-height: 290px; }
+      .term-toast {
+        left: 10px !important; right: 10px; width: auto;
+        top: auto !important; bottom: 68px;
+        max-height: calc(100dvh - 100px);
+      }
+      .bottom-nav { padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+      .bottom-nav .btn { min-height: 40px; padding: 7px 12px; }
+    }
+
+    @media (max-width: 420px) {
+      .char-switcher button { padding: 5px 4px; font-size: 12px; min-width: 0; }
+      .bottom-nav { padding: 7px 8px max(7px, env(safe-area-inset-bottom)); gap: 6px; }
+      .bottom-nav .btn { padding: 6px 9px; font-size: 12px; }
+      .nav-status { font-size: 11.5px; gap: 4px; }
+    }
+
+    @media (max-height: 639px) {
+      .app-shell { height: auto; overflow: visible; padding-bottom: 64px; }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; }
+    }
+
+    /* Google Sites / embedded iframe adaptations */
+    .in-iframe .bottom-nav { position: sticky; bottom: 0; left: 0; right: 0; }
+    .in-iframe .app-shell { padding-bottom: 0; }
+    .in-iframe .nav-kbd-hint { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .btn:hover, .roadmap-card:hover, .char-launch-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        ¿Cómo nace un Personaje 3D? ($0)
+        <small>De dibujo plano 2D a figura 3D animada</small>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="char-switcher" role="group" aria-label="Personaje de ejemplo">
+        <button data-char="sakumi" class="active">Sakumi</button>
+        <button data-char="zorosuke">Zorosuke</button>
+        <button data-char="naluffy">Naluffy</button>
+      </div>
+      <button class="btn btn-cyan" id="btnOpenGlossary">📖 Glosario</button>
+      <a class="btn btn-primary top-viewer-btn" id="topViewerLink" href="./viewer-3d.html?char=sakumi">Ir al Visor 3D ↗</a>
+    </div>
+  </header>
+
+  <!-- ================= PROGRESS RAIL ================= -->
+  <nav class="progress-rail" id="progressRail" aria-label="Navegación de etapas"></nav>
+
+  <!-- ================= DECK ================= -->
+  <main class="deck">
+
+    <!-- ========== SLIDE 0: PORTADA ========== -->
+    <section class="slide active" data-title="Inicio" data-short="Inicio">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow amber">Guía visual paso a paso · Costo $0</span>
+          <h1>¿Cómo convertimos un dibujo plano en un personaje 3D animado?</h1>
+          <p class="subtitle">
+            Explicado fácil sin saber nada de 3D. Pasa el cursor sobre palabras subrayadas como <span class="term" data-term="ia">IA</span> o <span class="term" data-term="glb">.GLB</span> (o tócalas en móvil) para ver qué significan.
+          </p>
+        </div>
+      </div>
+
+      <div class="card hero-card-wrap">
+        <div class="hero-top-split">
+          <div class="analogy-box">
+            <span class="tag">En 15 segundos · Imagínalo como un juguete real</span>
+            <p>
+              Es igual que fabricar una <strong>figura de acción de plastilina en 6 pasos</strong>: foto limpia de frente → estatua gris 3D → pintar 5 lados sin salirse de la raya → dar brillo real (piel vs metal) → cabina robot 360° → ponerle 22 huesos y darle movimiento.
+            </p>
+          </div>
+          <div class="hero-mini-ba" aria-label="Resumen visual de la transformación">
+            <div class="hero-mini-step">
+              <img id="heroPreviewApose" src="./guide-webp/sakumi/apose.webp" alt="Paso 1: Dibujo A-Pose 2D" width="768" height="768" fetchpriority="high" draggable="false" />
+              <span>1. Dibujo 2D</span>
+            </div>
+            <span class="hero-mini-arrow" aria-hidden="true">→</span>
+            <div class="hero-mini-step clay">
+              <img id="heroPreviewClay" src="./guide-webp/sakumi/clay-front.webp" alt="Paso 2: Estatua gris 3D" width="768" height="768" draggable="false" />
+              <span>2. Molde 3D</span>
+            </div>
+            <span class="hero-mini-arrow" aria-hidden="true">→</span>
+            <div class="hero-mini-step">
+              <img id="heroPreviewFront" src="./guide-webp/sakumi/front.webp" alt="Paso 3: Modelo pintado" width="768" height="768" draggable="false" />
+              <span>3. Pintado 1:1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-6">
+          <button class="roadmap-card" data-goto="1">
+            <span class="st-num">Etapa 1 · Foto Limpia</span>
+            <span class="st-title">Posar con brazos abiertos</span>
+            <span class="st-desc">Dibujo frontal limpio (A-Pose) para que la IA entienda brazos y ropa.</span>
+          </button>
+          <button class="roadmap-card" data-goto="2">
+            <span class="st-num">Etapa 2 · Estatua 3D</span>
+            <span class="st-title">Volumen gris + lijado</span>
+            <span class="st-desc">Convertimos la foto en estatua de 25,000 triángulos y alisamos imperfecciones.</span>
+          </button>
+          <button class="roadmap-card" data-goto="3">
+            <span class="st-num">Etapa 3 · Pintura 5V</span>
+            <span class="st-title">Pintar sin salirse (IoU ≥97%)</span>
+            <span class="st-desc">Coloreamos 5 moldes grises 1:1 desde frente, espalda, lados y arriba.</span>
+          </button>
+          <button class="roadmap-card" data-goto="4">
+            <span class="st-num">Etapa 4 · Envolver + PBR</span>
+            <span class="st-title">Piel y brillo por material</span>
+            <span class="st-desc">Cosido UV en hoja plana + mapa de qué es piel mate y qué es metal brillante.</span>
+          </button>
+          <button class="roadmap-card" data-goto="5">
+            <span class="st-num">Etapa 5 · Inspector 360°</span>
+            <span class="st-title">Cabina robot de pruebas</span>
+            <span class="st-desc">Navegador automático toma 6 ángulos + zoom a la cara buscando defectos.</span>
+          </button>
+          <button class="roadmap-card" data-goto="6">
+            <span class="st-num">Etapa 6 · Esqueleto + Clips</span>
+            <span class="st-title">22 huesos y animaciones</span>
+            <span class="st-desc">Auto-rig, bloqueo de cabeza/manos y 7 animaciones fluidas a 30 FPS.</span>
+          </button>
+        </div>
+
+        <div class="tools-box">
+          <span class="lbl">🧰 Todas las herramientas gratuitas usadas:</span>
+          <div class="tool-links">
+            <a class="tool-link" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini / Nano Banana <small>↗ Dibujo y pintura</small></a>
+            <a class="tool-link" href="https://huggingface.co/spaces/frogleo/Image-to-3D" target="_blank" rel="noopener noreferrer">Hunyuan3D-2 <small>↗ Foto a estatua 3D</small></a>
+            <a class="tool-link" href="https://github.com/jpcy/xatlas" target="_blank" rel="noopener noreferrer">xatlas + Python <small>↗ Atlas UV + PBR</small></a>
+            <a class="tool-link" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js <small>↗ Visor WebGL</small></a>
+            <a class="tool-link" href="https://huggingface.co/spaces/Upsampler/Make-It-Animatable" target="_blank" rel="noopener noreferrer">Make-It-Animatable <small>↗ Auto-Rig</small></a>
+            <a class="tool-link" href="https://www.mixamo.com/" target="_blank" rel="noopener noreferrer">Adobe Mixamo <small>↗ Animaciones .FBX</small></a>
+          </div>
+        </div>
+
+        <div class="trio-strip" id="heroTrio"></div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 1: ETAPA 1 ========== -->
+    <section class="slide" data-title="Etapa 1: Foto Inicial" data-short="1. Foto 2D">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow">Etapa 1 de 6 · Punto de partida</span>
+          <h2>Preparamos una foto frontal limpia y fácil de entender</h2>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="card">
+          <div class="analogy-box">
+            <span class="tag">Explicado fácil</span>
+            <p>
+              Si moldeas un muñeco viendo a alguien con los brazos pegados y una espada tapando el pecho, no sabrías cómo es su camisa. Por eso primero ponemos al personaje <strong>mirando al frente con brazos abiertos como una "A"</strong>.
+            </p>
+          </div>
+
+          <div class="info-switcher" data-group="s1info">
+            <button type="button" class="active" data-pane="steps">Qué hacemos</button>
+            <button type="button" data-pane="tools">Herramientas y Técnico</button>
+          </div>
+
+          <div class="info-pane active" data-group="s1info" data-pane="steps">
+            <ul class="simple-list">
+              <li><span class="ico">1</span><div><strong>Postura abierta (<span class="term" data-term="apose">A-Pose</span>):</strong> brazos separados del torso para no pegar mangas con cintura.</div></li>
+              <li><span class="ico">2</span><div><strong>Cuerpo despejado:</strong> quitamos armas gigantes o efectos flotando para esculpir primero una base limpia.</div></li>
+              <li><span class="ico">3</span><div><strong>Si ya hay <span class="term" data-term="turnaround">Turnaround</span> (Sakumi):</strong> recortamos directo la vista frontal a <code>1024×1024 px</code> sin alterar su cara.</div></li>
+            </ul>
+          </div>
+
+          <div class="info-pane" data-group="s1info" data-pane="tools">
+            <div class="tech-card-inline">
+              Normalizamos sobre fondo blanco a <code>1024×1024</code> (<span class="term" data-term="pixel">px</span>). En Naluffy y Zorosuke usamos <a class="inline-ext" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini (Nano Banana)</a> para generar su A-Pose; en Sakumi recortamos con <a class="inline-ext" href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python + Pillow</a>.
+            </div>
+            <div class="tools-box">
+              <span class="lbl">🧰 Herramientas</span>
+              <div class="tool-links">
+                <a class="tool-link" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini / Nano Banana ↗</a>
+                <a class="tool-link" href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>
+                <a class="tool-link" href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python + Pillow ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-row">
+            <span class="lbl">Glosario:</span>
+            <button class="term-chip" data-term="ia">IA</button>
+            <button class="term-chip" data-term="2d3d">2D vs 3D</button>
+            <button class="term-chip" data-term="apose">A-Pose</button>
+            <button class="term-chip" data-term="turnaround">Turnaround</button>
+          </div>
+        </div>
+
+        <div class="card card-visual">
+          <div class="visual-toolbar">
+            <div class="tab-bar" id="s1Tabs">
+              <button class="tab-btn active" data-s1="compare">Antes → Después</button>
+              <button class="tab-btn" data-s1="apose">Solo Foto A-Pose</button>
+              <button class="tab-btn" data-s1="sheet" id="s1SheetBtn">Lámina 6 Vistas</button>
+            </div>
+            <button type="button" class="zoom-btn" data-zoom="s1">🔍 Ampliar</button>
+          </div>
+
+          <div class="media-frame light-bg">
+            <div class="ba-banner">
+              <span class="ba-banner-step"><strong>Antes:</strong> <span id="s1BeforeLabel">Lámina multi-vista</span></span>
+              <a class="ba-tool-pill" id="s1ToolLink" href="https://www.python.org/" target="_blank" rel="noopener noreferrer">⚙ Python / Gemini ↗</a>
+              <span class="ba-banner-step" style="color:var(--green)"><strong>Después:</strong> A-Pose 1024px</span>
+            </div>
+
+            <div class="ba-pair s1-ratio" id="s1CompareWrap">
+              <div class="ba-pane">
+                <span class="ba-pane-tag">Antes · Entrada 2D</span>
+                <img id="s1BeforeImg" alt="Imagen 2D inicial antes del recorte" width="1400" height="788" decoding="async" draggable="false" />
+              </div>
+              <div class="ba-pane">
+                <span class="ba-pane-tag after">Después · A-Pose limpia</span>
+                <img id="s1AfterImg" alt="Foto A-Pose limpia de salida" width="768" height="768" decoding="async" draggable="false" />
+              </div>
+            </div>
+
+            <div class="media-stage-body" id="s1SingleWrap" style="display:none">
+              <img class="hero-img" id="s1Img" alt="Referencia 2D del personaje" width="768" height="768" decoding="async" draggable="false" />
+            </div>
+
+            <div class="media-caption">
+              <span id="s1Caption">Lámina original recortada y centrada para esculpir en 3D</span>
+              <span class="badge-pill cyan" id="s1Badge">WebP optimizado</span>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box"><div class="val">1024 px</div><div class="lbl">Entrada limpia</div></div>
+            <div class="stat-box"><div class="val">Fondo liso</div><div class="lbl">Sin ruido visual</div></div>
+            <div class="stat-box"><div class="val">$0</div><div class="lbl">Costo etapa</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 2: ETAPA 2 ========== -->
+    <section class="slide" data-title="Etapa 2: Estatua 3D" data-short="2. Estatua 3D">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow">Etapa 2 de 6 · De plano 2D a figura sólida</span>
+          <h2>Una IA esculpe la estatua gris en 3D (y la lijamos)</h2>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="card">
+          <div class="analogy-box">
+            <span class="tag">Explicado fácil</span>
+            <p>
+              Metemos la foto en una <strong>impresora mágica de plastilina gris</strong>. En 15 segundos ya tiene espalda y volumen, formada por <strong>25,000 triángulos minúsculos</strong> como un balón de fútbol súper detallado.
+            </p>
+          </div>
+
+          <div class="info-switcher" data-group="s2info">
+            <button type="button" class="active" data-pane="steps">Qué hacemos</button>
+            <button type="button" data-pane="tools">Herramientas y Técnico</button>
+          </div>
+
+          <div class="info-pane active" data-group="s2info" data-pane="steps">
+            <ul class="simple-list">
+              <li><span class="ico">1</span><div><strong>Escultura gratis en la nube:</strong> enviamos la foto a <a class="inline-ext" href="https://huggingface.co/spaces/frogleo/Image-to-3D" target="_blank" rel="noopener noreferrer">Hunyuan3D-2</a> (<span class="term" data-term="zerogpu">ZeroGPU</span>) y obtenemos una <span class="term" data-term="mesh">malla</span> <span class="term" data-term="obj">.OBJ</span>.</div></li>
+              <li><span class="ico">2</span><div><strong>Misma estatura:</strong> escalamos los <span class="term" data-term="vertices">vértices</span> para que los 3 personajes midan ~<code>1.96 m</code> y puedan pelear juntos.</div></li>
+              <li><span class="ico">3</span><div><strong>Lijado (<span class="term" data-term="irls">IRLS</span>):</strong> si la IA confunde bigotes o cicatrices con chipotes físicos en la cara, un <span class="term" data-term="script">script</span> lija solo esa zona.</div></li>
+            </ul>
+            <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)" id="s2Notes"></p>
+          </div>
+
+          <div class="info-pane" data-group="s2info" data-pane="tools">
+            <div class="tech-card-inline">
+              Llamada por <span class="term" data-term="api">API</span> Gradio (<code>/gen_shape</code>, <code>target_face_num=25000</code>). En Zorosuke y Naluffy aplicamos <strong>IRLS</strong> (mínimos cuadrados reponderados) + relajación tangencial para suavizar picos en mejillas sin deformar ojos ni nariz.
+            </div>
+            <div class="tools-box">
+              <span class="lbl">🧰 Herramientas</span>
+              <div class="tool-links">
+                <a class="tool-link" href="https://huggingface.co/spaces/frogleo/Image-to-3D" target="_blank" rel="noopener noreferrer">Hunyuan3D-2 Turbo ↗</a>
+                <a class="tool-link" href="https://huggingface.co/spaces/tencent/Hunyuan3D-2" target="_blank" rel="noopener noreferrer">Tencent Hunyuan3D-2 ↗</a>
+                <a class="tool-link" href="https://huggingface.co/" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-row">
+            <span class="lbl">Glosario:</span>
+            <button class="term-chip" data-term="huggingface">Hugging Face</button>
+            <button class="term-chip" data-term="zerogpu">ZeroGPU</button>
+            <button class="term-chip" data-term="mesh">Malla</button>
+            <button class="term-chip" data-term="irls">IRLS</button>
+          </div>
+        </div>
+
+        <div class="card card-visual">
+          <div class="visual-toolbar">
+            <div class="tab-bar" id="s2Tabs">
+              <button class="tab-btn active" data-s2="compare">Antes (2D) vs Después (Clay 3D)</button>
+              <button class="tab-btn" data-s2="clay">Solo Clay 3 ángulos</button>
+              <button class="tab-btn" data-s2="schema">Esquema triángulos</button>
+            </div>
+            <button type="button" class="zoom-btn" data-zoom="s2">🔍 Ampliar</button>
+          </div>
+
+          <div class="media-frame clay-bg" id="s2MediaFrame">
+            <div class="ba-banner">
+              <span class="ba-banner-step"><strong>Antes:</strong> Foto plana 2D</span>
+              <a class="ba-tool-pill" href="https://huggingface.co/spaces/frogleo/Image-to-3D" target="_blank" rel="noopener noreferrer">⚙ Hunyuan3D-2 + IRLS ↗</a>
+              <span class="ba-banner-step" style="color:var(--green)"><strong>Después:</strong> Estatua 3D gris (.OBJ)</span>
+            </div>
+
+            <div class="ba-pair s2-ratio" id="s2CompareWrap">
+              <div class="ba-pane">
+                <span class="ba-pane-tag">Antes · Foto 2D</span>
+                <img id="s2BeforeImg" alt="Foto 2D A-Pose de entrada" width="768" height="768" decoding="async" draggable="false" />
+              </div>
+              <div class="ba-pane clay-bg">
+                <span class="ba-pane-tag after">Después · Clay 3D (Frente / Perfil / Espalda)</span>
+                <img id="s2AfterImg" alt="Estatua 3D gris real en 3 ángulos" width="1500" height="495" decoding="async" draggable="false" />
+              </div>
+            </div>
+
+            <div class="media-stage-body" id="s2ClayWrap" style="display:none">
+              <img class="hero-img" id="s2Img" alt="Estatua 3D gris en 3 ángulos" width="1500" height="495" decoding="async" draggable="false" />
+            </div>
+
+            <div class="media-stage-body" id="s2SchemaWrap" style="display:none;background:radial-gradient(circle at 50% 35%, #19274c, #0a0f1e);padding:12px">
+              <svg viewBox="0 0 520 208" role="img" aria-label="Diagrama de foto 2D a estatua 3D pulida" style="width:100%;max-height:100%;height:auto">
+                <rect x="8" y="14" width="136" height="176" rx="12" fill="#131c36" stroke="#2a3b70" stroke-width="1.6"/>
+                <text x="76" y="39" text-anchor="middle" fill="#a6b4dd" font-size="13" font-weight="800">1. FOTO 2D</text>
+                <circle cx="76" cy="84" r="22" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee" stroke-width="2.2"/>
+                <path d="M50 146 Q76 108 102 146 Z" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee" stroke-width="2.2"/>
+                <text x="76" y="173" text-anchor="middle" fill="#eef2ff" font-size="12.5" font-weight="600">Plana (Ancho×Alto)</text>
+                <path d="M148 100 L178 100" stroke="#ffb02e" stroke-width="2.6" stroke-dasharray="4 3"/>
+                <polygon points="178,94 190,100 178,106" fill="#ffb02e"/>
+                <text x="167" y="83" text-anchor="middle" fill="#ffb02e" font-size="11.5" font-weight="800">IA 3D</text>
+                <rect x="194" y="14" width="136" height="176" rx="12" fill="#131c36" stroke="#ffb02e" stroke-width="1.7"/>
+                <text x="262" y="39" text-anchor="middle" fill="#ffb02e" font-size="13" font-weight="800">2. ESTATUA 3D</text>
+                <g stroke="#a6b4dd" stroke-width="1.1" fill="#293b6b" fill-opacity="0.62">
+                  <polygon points="262,56 236,78 262,87"/><polygon points="262,56 288,78 262,87"/>
+                  <polygon points="236,78 240,106 262,87"/><polygon points="288,78 284,106 262,87"/>
+                  <polygon points="240,106 262,115 262,87"/><polygon points="284,106 262,115 262,87"/>
+                  <polygon points="262,115 234,150 262,150"/><polygon points="262,115 290,150 262,150"/>
+                </g>
+                <text x="262" y="173" text-anchor="middle" fill="#eef2ff" font-size="12.5" font-weight="600">25,000 triángulos</text>
+                <path d="M334 100 L364 100" stroke="#38d9a9" stroke-width="2.6" stroke-dasharray="4 3"/>
+                <polygon points="364,94 376,100 364,106" fill="#38d9a9"/>
+                <text x="353" y="83" text-anchor="middle" fill="#38d9a9" font-size="11.5" font-weight="800">IRLS</text>
+                <rect x="380" y="14" width="132" height="176" rx="12" fill="#131c36" stroke="#38d9a9" stroke-width="1.6"/>
+                <text x="446" y="39" text-anchor="middle" fill="#38d9a9" font-size="13" font-weight="800">3. PULIDA</text>
+                <path d="M398 112 Q422 112 431 94 Q440 76 449 112 Q470 112 494 112" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="3 3"/>
+                <path d="M398 112 Q446 108 494 112" fill="none" stroke="#38d9a9" stroke-width="3.2"/>
+                <text x="446" y="75" text-anchor="middle" fill="#fb7185" font-size="11.5" font-weight="700">Bulto IA (antes)</text>
+                <text x="446" y="138" text-anchor="middle" fill="#38d9a9" font-size="12" font-weight="700">Mejilla suave</text>
+                <text x="446" y="173" text-anchor="middle" fill="#eef2ff" font-size="12.5" font-weight="600">Lista para pintar</text>
+              </svg>
+            </div>
+
+            <div class="media-caption">
+              <span id="s2Caption">De dibujo plano 2D a estatua gris 3D real</span>
+              <span class="badge-pill" id="s2IrlsBadge">No — Rostro limpio</span>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box"><div class="val" id="s2Verts">12,492</div><div class="lbl">Vértices</div></div>
+            <div class="stat-box"><div class="val" id="s2Tris">25,000</div><div class="lbl">Triángulos</div></div>
+            <div class="stat-box"><div class="val" id="s2Height">1.963 m</div><div class="lbl">Altura fija</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 3: ETAPA 3 ========== -->
+    <section class="slide" data-title="Etapa 3: Pintar 5 Lados" data-short="3. Pintura 5V">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow">Etapa 3 de 6 · Calcomanías con encaje perfecto</span>
+          <h2>Pintar 5 vistas grises sin salirse de la silueta</h2>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="card">
+          <div class="analogy-box">
+            <span class="tag">Explicado fácil</span>
+            <p>
+              Igual que un <strong>libro para colorear</strong>: sacamos 5 fotos grises de la estatua (frente, espalda, lados y arriba) y la IA las pinta respetando las líneas al 97%+. ¡Arrastra la cortina en la imagen para comprobar el encaje 1:1!
+            </p>
+          </div>
+
+          <div class="info-switcher" data-group="s3info">
+            <button type="button" class="active" data-pane="steps">Qué hacemos</button>
+            <button type="button" data-pane="tools">Herramientas y Técnico</button>
+          </div>
+
+          <div class="info-pane active" data-group="s3info" data-pane="steps">
+            <ul class="simple-list">
+              <li><span class="ico">1</span><div><strong>5 moldes exactos (<span class="term" data-term="clay">Clay Guides</span>):</strong> fotos sin distorsión (<span class="term" data-term="ortho">ortográfica</span>) con una <span class="term" data-term="yruler">Regla Y</span> para alinear ojos y cinturón.</div></li>
+              <li><span class="ico">2</span><div><strong>Pintado IA sobre molde:</strong> <a class="inline-ext" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Nano Banana (Gemini)</a> pinta los 5 ángulos siguiendo los pliegues exactos del clay.</div></li>
+              <li><span class="ico">3</span><div><strong>Auditoría (<span class="term" data-term="iou">IoU</span> ≥ 97%):</strong> si la pintura se sale de la silueta gris, se rechaza automáticamente antes del 3D.</div></li>
+            </ul>
+          </div>
+
+          <div class="info-pane" data-group="s3info" data-pane="tools">
+            <div class="tech-card-inline">
+              Proyección ortográfica paralela con sombreado de cavidad + <code>Y-ruler</code> cada <code>0.05 u</code>. <code>verify_alignment_iou.py</code> mide <strong>IoU = Área(A∩B)/Área(A∪B)</strong>; Sakumi, Zorosuke y Naluffy superan <strong>97.8%–99.4%</strong>.
+            </div>
+            <div class="tools-box">
+              <span class="lbl">🧰 Herramientas</span>
+              <div class="tool-links">
+                <a class="tool-link" href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python + NumPy/PIL ↗</a>
+                <a class="tool-link" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Nano Banana (Gemini) ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-row">
+            <span class="lbl">Glosario:</span>
+            <button class="term-chip" data-term="ortho">Ortográfica</button>
+            <button class="term-chip" data-term="clay">Clay Guide</button>
+            <button class="term-chip" data-term="iou">IoU (Encaje)</button>
+            <button class="term-chip" data-term="yruler">Regla Y</button>
+          </div>
+        </div>
+
+        <div class="card card-visual">
+          <div class="visual-toolbar">
+            <div class="tab-bar" id="s3ViewTabs">
+              <button class="tab-btn active" data-view="front">Frente</button>
+              <button class="tab-btn" data-view="back">Espalda</button>
+              <button class="tab-btn" data-view="right">Derecha</button>
+              <button class="tab-btn" data-view="left">Izquierda</button>
+              <button class="tab-btn" data-view="top">Arriba</button>
+            </div>
+            <div class="tab-bar">
+              <button class="tab-btn active" id="s3ModeSplit" data-s3mode="split">Lado a lado</button>
+              <button class="tab-btn" id="s3ModeCurtain" data-s3mode="curtain">⟷ Cortina 1:1</button>
+              <button type="button" class="zoom-btn" data-zoom="s3">🔍 Ampliar</button>
+            </div>
+          </div>
+
+          <div class="media-frame light-bg">
+            <div class="ba-banner">
+              <span class="ba-banner-step"><strong>Antes:</strong> Molde gris Clay</span>
+              <a class="ba-tool-pill" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">🎨 Nano Banana + Test IoU ↗</a>
+              <span class="ba-banner-step" style="color:var(--green)"><strong>Después:</strong> Pintura 1:1</span>
+            </div>
+
+            <!-- Modo Lado a Lado -->
+            <div class="ba-pair" id="s3SplitWrap">
+              <div class="ba-pane clay-bg">
+                <span class="ba-pane-tag">Antes · Molde Clay</span>
+                <img id="s3ClayImg" alt="Molde gris ortográfico" width="768" height="768" draggable="false" />
+              </div>
+              <div class="ba-pane">
+                <span class="ba-pane-tag after">Después · Pintada</span>
+                <img id="s3Img" alt="Vista ortográfica pintada" width="768" height="768" draggable="false" />
+              </div>
+            </div>
+
+            <!-- Modo Cortina 1:1 deslizable -->
+            <div class="curtain-wrap" id="s3CurtainWrap" style="display:none">
+              <span class="ba-pane-tag">Antes · Molde Clay</span>
+              <span class="ba-pane-tag after" style="left:auto;right:8px">Después · Pintada 1:1</span>
+              <img id="s3CurtainAfter" alt="Vista pintada 1:1" width="768" height="768" draggable="false" />
+              <div class="curtain-before-layer" id="s3CurtainClip">
+                <img id="s3CurtainBefore" alt="Molde clay 1:1" width="768" height="768" draggable="false" />
+              </div>
+              <div class="curtain-divider" id="s3CurtainLine"><span class="curtain-knob">⟷</span></div>
+              <input class="curtain-range" id="s3CurtainRange" type="range" min="0" max="100" value="50" aria-label="Deslizar comparativa Antes y Después 1 a 1" />
+            </div>
+
+            <div class="media-caption">
+              <span id="s3Caption">Frente pintado 1:1 sobre el molde gris</span>
+              <span class="badge-pill" id="s3IouBadge">Encaje IoU: 97.8% · PASS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 4: ETAPA 4 ========== -->
+    <section class="slide" data-title="Etapa 4: Envolver y Brillo" data-short="4. UV + PBR">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow">Etapa 4 de 6 · Pegar pintura y materiales reales</span>
+          <h2>Desdoblar la piel (<span class="term" data-term="uv">Atlas UV</span>) y dar brillo <span class="term" data-term="pbr">PBR</span></h2>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="card">
+          <div class="analogy-box">
+            <span class="tag">Explicado fácil</span>
+            <p>
+              Igual que abrir una caja de cartón y dejarla plana, extendemos la "piel" del muñeco en una hoja, proyectamos las 5 fotos con un escudo <span class="term" data-term="zbuffer">Z-Buffer</span> y definimos qué brilla (metal/vidrio) y qué es mate (piel/tela).
+            </p>
+          </div>
+
+          <div class="info-switcher" data-group="s4info">
+            <button type="button" class="active" data-pane="steps">Qué hacemos + Lab PBR</button>
+            <button type="button" data-pane="tools">Herramientas y Técnico</button>
+          </div>
+
+          <div class="info-pane active" data-group="s4info" data-pane="steps">
+            <ul class="simple-list">
+              <li><span class="ico">1</span><div><strong>Rincones + <span class="term" data-term="dilation">margen 16px</span>:</strong> rellenamos interior de cabello/falda con <span class="term" data-term="ao">AO</span> y estiramos bordes para cero costuras.</div></li>
+              <li><span class="ico">2</span><div><strong>Empaquetado <span class="term" data-term="glb">.GLB</span>:</strong> forma + color (<span class="term" data-term="albedo">Albedo</span>) + <span class="term" data-term="roughness">brillo/metal</span> quedan en 1 archivo de ~4–5 MB.</div></li>
+            </ul>
+
+            <div class="pbr-lab">
+              <div class="pbr-sphere" id="pbrSphere"></div>
+              <div>
+                <div style="font-size:11px;font-weight:800;color:var(--accent);margin-bottom:5px;text-transform:uppercase">Toca un material PBR:</div>
+                <div class="tab-bar" id="pbrTabs" style="margin-bottom:5px">
+                  <button class="tab-btn active" data-mat="skin">Piel</button>
+                  <button class="tab-btn" data-mat="cloth">Tela</button>
+                  <button class="tab-btn" data-mat="leather">Cuero</button>
+                  <button class="tab-btn" data-mat="metal">Metal</button>
+                  <button class="tab-btn" data-mat="glass">Vidrio</button>
+                </div>
+                <div style="font-size:12px;color:var(--text)" id="pbrDesc"></div>
+                <div class="meter-row"><span>Rugosidad</span><div class="meter-bar"><div class="meter-fill" id="pbrRoughBar"></div></div><strong id="pbrRoughVal" style="width:32px;text-align:right"></strong></div>
+                <div class="meter-row"><span>Metalizado</span><div class="meter-bar"><div class="meter-fill" id="pbrMetalBar"></div></div><strong id="pbrMetalVal" style="width:32px;text-align:right"></strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-pane" data-group="s4info" data-pane="tools">
+            <div class="tech-card-inline">
+              <a class="inline-ext" href="https://github.com/jpcy/xatlas" target="_blank" rel="noopener noreferrer">xatlas</a> despliega el UV a <code>2048×2048</code> (~2.4 s). Rasterizador NumPy con anti-bleed <code>3×3 max</code>, relleno 3D de caras ocultas (<code>dot_rad &lt; 0</code>) protegiendo cuello/axilas, dilatación 16 px y glTF 2.0 PBR.
+            </div>
+            <div class="tools-box">
+              <span class="lbl">🧰 Herramientas</span>
+              <div class="tool-links">
+                <a class="tool-link" href="https://github.com/jpcy/xatlas" target="_blank" rel="noopener noreferrer">xatlas ↗</a>
+                <a class="tool-link" href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python + NumPy ↗</a>
+                <a class="tool-link" href="https://www.khronos.org/gltf/" target="_blank" rel="noopener noreferrer">Estándar glTF 2.0 ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-row">
+            <span class="lbl">Glosario:</span>
+            <button class="term-chip" data-term="uv">Atlas UV</button>
+            <button class="term-chip" data-term="zbuffer">Z-Buffer</button>
+            <button class="term-chip" data-term="pbr">PBR</button>
+            <button class="term-chip" data-term="glb">.GLB</button>
+          </div>
+        </div>
+
+        <div class="card card-visual">
+          <div class="visual-toolbar">
+            <div class="tab-bar" id="s4Tabs">
+              <button class="tab-btn active" data-s4="compare">Antes (Vista 2D) vs Después (Atlas + PBR)</button>
+              <button class="tab-btn" data-s4="albedo">Solo Atlas Color</button>
+              <button class="tab-btn" data-s4="mr">Solo Mapa Brillo/Metal</button>
+            </div>
+            <button type="button" class="zoom-btn" data-zoom="s4">🔍 Ampliar</button>
+          </div>
+
+          <div class="media-frame">
+            <div class="ba-banner">
+              <span class="ba-banner-step"><strong>Antes:</strong> Pinturas 2D sueltas</span>
+              <a class="ba-tool-pill" href="https://github.com/jpcy/xatlas" target="_blank" rel="noopener noreferrer">⚙ xatlas + Horneado PBR ↗</a>
+              <span class="ba-banner-step" style="color:var(--green)"><strong>Después:</strong> Textura UV + Mapa Brillo</span>
+            </div>
+
+            <div class="ba-pair" id="s4CompareWrap">
+              <div class="ba-pane">
+                <span class="ba-pane-tag">Antes · Pintura 2D (Frente)</span>
+                <img id="s4BeforeImg" alt="Vista frontal pintada antes de envolver" width="768" height="768" decoding="async" draggable="false" />
+              </div>
+              <div class="ba-pane dark-bg">
+                <span class="ba-pane-tag after">Después · Atlas UV desplegado</span>
+                <img id="s4AfterImg" alt="Atlas UV desplegado" width="1024" height="1024" decoding="async" draggable="false" />
+              </div>
+            </div>
+
+            <div class="media-stage-body" id="s4SingleWrap" style="display:none">
+              <img class="hero-img" id="s4Img" alt="Textura UV o PBR" width="1024" height="1024" decoding="async" draggable="false" />
+            </div>
+
+            <div class="media-caption">
+              <span id="s4Caption">Toda la pintura proyectada sin costuras en una sola hoja UV</span>
+              <span class="badge-pill amber" id="s4Badge">Atlas + PBR · WebP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 5: ETAPA 5 ========== -->
+    <section class="slide" data-title="Etapa 5: Inspector 360°" data-short="5. QA 360°">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow">Etapa 5 de 6 · Cabina de pruebas automática</span>
+          <h2>Revisamos el muñeco 3D desde 6 ángulos + zoom facial</h2>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="card">
+          <div class="analogy-box">
+            <span class="tag">Explicado fácil</span>
+            <p>
+              Un <strong>fotógrafo robot invisible</strong> (<span class="term" data-term="headless">navegador headless</span>) abre el archivo en <a class="inline-ext" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js</a>, saca 6 fotos alrededor + primer plano a la cara para atrapar fallos antes de animarlo.
+            </p>
+          </div>
+
+          <div class="info-switcher" data-group="s5info">
+            <button type="button" class="active" data-pane="steps">Checklist 6 puntos</button>
+            <button type="button" data-pane="tools">Herramientas y Técnico</button>
+          </div>
+
+          <div class="info-pane active" data-group="s5info" data-pane="steps">
+            <div class="qa-grid" id="qaChecklist">
+              <div class="qa-item checked"><span class="qa-box">✓</span><div><strong>Cara y ojos:</strong> nítidos, centrados, sin metal accidental.</div></div>
+              <div class="qa-item checked"><span class="qa-box">✓</span><div><strong>Axilas y costuras:</strong> cero manchas cruzadas.</div></div>
+              <div class="qa-item checked"><span class="qa-box">✓</span><div><strong>Zonas ocultas:</strong> interior del cabello/ropa con sombra <span class="term" data-term="ao">AO</span>.</div></div>
+              <div class="qa-item checked"><span class="qa-box">✓</span><div><strong>Brillo PBR:</strong> cuerda mate; hebillas y placa metálicas.</div></div>
+              <div class="qa-item checked"><span class="qa-box">✓</span><div><strong>Espalda limpia:</strong> símbolos, nudos y bolso definidos.</div></div>
+              <div class="qa-item checked"><span class="qa-box">✓</span><div><strong>Pies en piso:</strong> plantados exacto sin flotar.</div></div>
+            </div>
+          </div>
+
+          <div class="info-pane" data-group="s5info" data-pane="tools">
+            <div class="tech-card-inline">
+              <a class="inline-ext" href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer">Microsoft Edge</a> <code>--headless=new</code> con <span class="term" data-term="swiftshader">SwiftShader</span> cargando <a class="inline-ext" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js 0.170</a> (<span class="term" data-term="webgl">WebGL</span>). Genera hoja de contactos 6 ángulos + zoom facial.
+            </div>
+            <div class="tools-box">
+              <span class="lbl">🧰 Herramientas</span>
+              <div class="tool-links">
+                <a class="tool-link" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js (WebGL) ↗</a>
+                <a class="tool-link" href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer">Edge Headless ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-row">
+            <span class="lbl">Glosario:</span>
+            <button class="term-chip" data-term="webgl">WebGL / Three.js</button>
+            <button class="term-chip" data-term="render">Render</button>
+            <button class="term-chip" data-term="headless">Headless</button>
+            <button class="term-chip" data-term="qa">QA Visual</button>
+          </div>
+        </div>
+
+        <div class="card card-visual">
+          <div class="visual-toolbar">
+            <div class="tab-bar" id="s5Tabs">
+              <button class="tab-btn active" data-s5="full">Hoja 360° Completa (6 ángulos + cara)</button>
+              <button class="tab-btn" data-s5="compare">Antes (Molde Gris) vs Después (3D PBR)</button>
+            </div>
+            <button type="button" class="zoom-btn" data-zoom="s5">🔍 Ampliar</button>
+          </div>
+
+          <div class="media-frame">
+            <div class="ba-banner">
+              <span class="ba-banner-step"><strong>Entrada:</strong> .GLB recién exportado (<span id="s5RawSize">4.4 MB</span>)</span>
+              <a class="ba-tool-pill" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">📸 Three.js + Edge Headless ↗</a>
+              <span class="ba-banner-step" style="color:var(--green)"><strong>Salida:</strong> 6 ángulos + Zoom Facial</span>
+            </div>
+
+            <div class="media-stage-body" id="s5FullWrap">
+              <img class="hero-img" id="s5Img" alt="Hoja de 6 ángulos WebGL" width="1440" height="960" decoding="async" draggable="false" />
+            </div>
+
+            <div class="ba-pair" id="s5CompareWrap" style="display:none">
+              <div class="ba-pane clay-bg">
+                <span class="ba-pane-tag">Antes · Estatua gris (Etapa 2)</span>
+                <img id="s5BeforeImg" alt="Estatua gris antes de texturizar" width="768" height="768" decoding="async" draggable="false" />
+              </div>
+              <div class="ba-pane dark-bg">
+                <span class="ba-pane-tag after">Después · 3D PBR iluminado</span>
+                <img id="s5AfterImg" alt="Modelo 3D iluminado 360" width="1440" height="960" decoding="async" draggable="false" />
+              </div>
+            </div>
+
+            <div class="media-caption">
+              <span>Inspección automática en 6 ángulos de <strong class="js-char-name">Sakumi</strong></span>
+              <span class="badge-pill">0 / 8 defectos · PASS</span>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box"><div class="val">6 lados</div><div class="lbl">+ Zoom facial</div></div>
+            <div class="stat-box"><div class="val">WebGL</div><div class="lbl">Three.js 0.170</div></div>
+            <div class="stat-box"><div class="val" id="s5Size">4.4 MB</div><div class="lbl">Peso del .GLB</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 6: ETAPA 6 ========== -->
+    <section class="slide" data-title="Etapa 6: Esqueleto y Movimiento" data-short="6. Rig + Anim">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow green">Etapa 6 de 6 · ¡El muñeco cobra vida!</span>
+          <h2>Esqueleto invisible de 22 huesos + 7 animaciones (<span class="term" data-term="fps">30 FPS</span>)</h2>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="card">
+          <div class="analogy-box">
+            <span class="tag">Explicado fácil</span>
+            <p>
+              Metemos por dentro <strong>22 huesos articulados de títere</strong>, bloqueamos firme cabeza y manos para que no se estiren como chicle y grabamos 7 movimientos suaves + compatibilidad con <a class="inline-ext" href="https://www.mixamo.com/" target="_blank" rel="noopener noreferrer">Mixamo</a>.
+            </p>
+          </div>
+
+          <div class="info-switcher" data-group="s6info">
+            <button type="button" class="active" data-pane="steps">Pasos + Esqueleto</button>
+            <button type="button" data-pane="tools">Herramientas y Técnico</button>
+          </div>
+
+          <div class="info-pane active" data-group="s6info" data-pane="steps">
+            <ul class="simple-list">
+              <li><span class="ico">1</span><div><strong>Auto-<span class="term" data-term="rigging">Rig</span>:</strong> <a class="inline-ext" href="https://huggingface.co/spaces/Upsampler/Make-It-Animatable" target="_blank" rel="noopener noreferrer">Make-It-Animatable</a> detecta articulaciones; copiamos pesos con <span class="term" data-term="kabsch">Kabsch SVD</span> y fijamos <span class="term" data-term="rigidlock">bloqueo rígido</span>.</div></li>
+              <li><span class="ico">2</span><div><strong>Movimientos (<span class="term" data-term="ik">2-Bone IK</span>) + <span class="term" data-term="mixamo">Mixamo</span>:</strong> 7 clips a 30 FPS + <span class="term" data-term="retargeting">retargeting</span> automático para bailes <code>.fbx</code>.</div></li>
+            </ul>
+
+            <div class="rig-wrap">
+              <svg class="rig-svg" viewBox="0 0 160 215">
+                <circle cx="80" cy="36" r="22" fill="#1d2c56" stroke="#2a3b70"/>
+                <rect x="60" y="64" width="40" height="58" rx="14" fill="#1d2c56" stroke="#2a3b70"/>
+                <g stroke="#9aa9d4" stroke-width="3" stroke-linecap="round">
+                  <line x1="80" y1="54" x2="80" y2="118"/><line x1="80" y1="72" x2="36" y2="104"/>
+                  <line x1="80" y1="72" x2="124" y2="104"/><line x1="68" y1="118" x2="62" y2="192"/>
+                  <line x1="92" y1="118" x2="98" y2="192"/>
+                </g>
+                <g class="rig-zone active" data-rig="head" tabindex="0" role="button" aria-label="Cabeza y cabello">
+                  <circle cx="80" cy="36" r="14" fill="#ffb02e" fill-opacity="0.32" stroke="#ffb02e" stroke-width="2.2"/><circle cx="80" cy="36" r="4" fill="#ffb02e"/>
+                </g>
+                <g class="rig-zone" data-rig="arms" tabindex="0" role="button" aria-label="Brazos y manos">
+                  <circle cx="36" cy="104" r="11" fill="#22d3ee" fill-opacity="0.32" stroke="#22d3ee" stroke-width="2"/>
+                  <circle cx="124" cy="104" r="11" fill="#22d3ee" fill-opacity="0.32" stroke="#22d3ee" stroke-width="2"/>
+                  <circle cx="56" cy="89" r="5" fill="#22d3ee"/><circle cx="104" cy="89" r="5" fill="#22d3ee"/>
+                </g>
+                <g class="rig-zone" data-rig="spine" tabindex="0" role="button" aria-label="Cadera y columna">
+                  <rect x="69" y="70" width="22" height="46" rx="8" fill="#a78bfa" fill-opacity="0.28" stroke="#a78bfa" stroke-width="2"/><circle cx="80" cy="112" r="4.5" fill="#a78bfa"/>
+                </g>
+                <g class="rig-zone" data-rig="legs" tabindex="0" role="button" aria-label="Piernas y pies">
+                  <circle cx="65" cy="154" r="8" fill="#38d9a9" fill-opacity="0.3" stroke="#38d9a9" stroke-width="2"/>
+                  <circle cx="95" cy="154" r="8" fill="#38d9a9" fill-opacity="0.3" stroke="#38d9a9" stroke-width="2"/>
+                  <circle cx="62" cy="192" r="7" fill="#38d9a9"/><circle cx="98" cy="192" r="7" fill="#38d9a9"/>
+                </g>
+              </svg>
+              <div class="rig-info">
+                <div class="rig-pills" id="rigPills">
+                  <button type="button" class="rig-pill active" data-rig="head">Cabeza</button>
+                  <button type="button" class="rig-pill" data-rig="arms">Brazos</button>
+                  <button type="button" class="rig-pill" data-rig="spine">Columna</button>
+                  <button type="button" class="rig-pill" data-rig="legs">Piernas</button>
+                </div>
+                <h3 id="rigTitle" style="font-size:13.5px;margin-bottom:3px">Cabeza y Cabello</h3>
+                <p id="rigDesc" style="margin:0;font-size:12px;color:var(--muted)"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-pane" data-group="s6info" data-pane="tools">
+            <div class="tech-card-inline">
+              22 pivotes <code>mixamorig:*</code> en A-Pose identidad (cuaternión <code>[0,0,0,1]</code>) transferidos en <code>~0.56 s</code> con Kabsch SVD. El visor soporta <code>.fbx</code> Mixamo en <span class="term" data-term="tpose">T-Pose</span> y A-Pose vía conjugación mundo.
+            </div>
+            <div class="tools-box">
+              <span class="lbl">🧰 Herramientas</span>
+              <div class="tool-links">
+                <a class="tool-link" href="https://huggingface.co/spaces/Upsampler/Make-It-Animatable" target="_blank" rel="noopener noreferrer">Make-It-Animatable ↗</a>
+                <a class="tool-link" href="https://www.mixamo.com/" target="_blank" rel="noopener noreferrer">Adobe Mixamo ↗</a>
+                <a class="tool-link" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Three.js Mixer ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-row">
+            <span class="lbl">Glosario:</span>
+            <button class="term-chip" data-term="rigging">Rigging</button>
+            <button class="term-chip" data-term="kabsch">Kabsch SVD</button>
+            <button class="term-chip" data-term="ik">2-Bone IK</button>
+            <button class="term-chip" data-term="retargeting">Retargeting</button>
+          </div>
+        </div>
+
+        <div class="card card-visual">
+          <div class="visual-toolbar">
+            <div class="tab-bar" id="s6Tabs">
+              <button class="tab-btn active" data-s6="full">12 Poses Animadas (30 FPS)</button>
+              <button class="tab-btn" data-s6="compare">Antes (Estatua A-Pose) vs Después (Animada)</button>
+            </div>
+            <button type="button" class="zoom-btn" data-zoom="s6">🔍 Ampliar</button>
+          </div>
+
+          <div class="media-frame">
+            <div class="ba-banner">
+              <span class="ba-banner-step"><strong>Antes:</strong> Estatua quieta A-Pose</span>
+              <a class="ba-tool-pill" href="https://huggingface.co/spaces/Upsampler/Make-It-Animatable" target="_blank" rel="noopener noreferrer">🦴 Make-It-Animatable + 2-Bone IK ↗</a>
+              <span class="ba-banner-step" style="color:var(--green)"><strong>Después:</strong> 7 Clips · 30 FPS</span>
+            </div>
+
+            <div class="media-stage-body" id="s6FullWrap">
+              <img class="hero-img" id="s6Img" alt="Hoja de 12 poses animadas" width="1440" height="1080" decoding="async" draggable="false" />
+            </div>
+
+            <div class="ba-pair s2-ratio" id="s6CompareWrap" style="display:none">
+              <div class="ba-pane">
+                <span class="ba-pane-tag">Antes · Estatua quieta</span>
+                <img id="s6BeforeImg" alt="Estatua quieta antes de animar" width="768" height="768" decoding="async" draggable="false" />
+              </div>
+              <div class="ba-pane dark-bg">
+                <span class="ba-pane-tag after">Después · 12 poses en acción</span>
+                <img id="s6AfterImg" alt="Poses animadas del personaje" width="1440" height="1080" decoding="async" draggable="false" />
+              </div>
+            </div>
+
+            <div class="media-caption">
+              <span>12 capturas reales de los 7 clips de <strong class="js-char-name">Sakumi</strong></span>
+              <span class="badge-pill">22 huesos · 7 clips</span>
+            </div>
+          </div>
+
+          <div id="s6Clips" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 7: GLOSARIO COMPLETO ========== -->
+    <section class="slide" data-title="Glosario Técnico" data-short="Glosario">
+      <div class="slide-header">
+        <div class="slide-header-main">
+          <span class="eyebrow">Diccionario extendido · 39 conceptos de cero a experto</span>
+          <h2>Glosario completo (explicado simple + analogía + dato técnico)</h2>
+        </div>
+      </div>
+
+      <div class="card glossary-card-wrap">
+        <div class="glossary-toolbar">
+          <input type="search" class="search-input" id="glossarySearch" placeholder="Buscar palabra (ej. IA, píxel, PBR, IoU, Mixamo, UV, iframe...)" />
+          <div class="tab-bar" id="glossaryFilters" style="margin:0">
+            <button class="tab-btn active" data-cat="all">Todos</button>
+            <button class="tab-btn" data-cat="basico">0. Lo básico</button>
+            <button class="tab-btn" data-cat="escultura">1-2. Escultura</button>
+            <button class="tab-btn" data-cat="textura">3-4. Pintura y PBR</button>
+            <button class="tab-btn" data-cat="qa">5. Web y QA</button>
+            <button class="tab-btn" data-cat="rig">6. Rig y Animación</button>
+          </div>
+        </div>
+        <div class="glossary-scroll">
+          <div class="glossary-grid" id="glossaryGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SLIDE 8: CIERRE + REDIRECCION AL VIEWER ========== -->
+    <section class="slide" data-title="Abrir Visor 3D" data-short="Ir al Visor">
+      <div class="final-hero">
+        <span class="eyebrow green" style="align-self:center">Resultado Final · ¡Ahora te toca jugar!</span>
+        <h1 style="margin-top:4px">Pruébalos tú mismo en el Visor 3D</h1>
+        <p class="subtitle" style="margin:0 auto">
+          Elige un personaje abajo para abrir el visor interactivo: gíralo en 360°, cambia las luces (Estudio, Atardecer, Noche), alterna <strong>PBR vs Anime</strong> y prueba sus 7 animaciones o bailes de Mixamo.
+        </p>
+
+        <div class="final-cards" id="finalCharCards"></div>
+
+        <div class="launch-actions">
+          <a class="btn btn-primary btn-launch-big" id="btnLaunchViewer" href="./viewer-3d.html?char=sakumi">🚀 Abrir Visor 3D con Sakumi →</a>
+          <a class="btn btn-cyan btn-launch-big" id="btnLaunchBlank" href="./viewer-3d.html?char=sakumi" target="_blank" rel="noopener noreferrer" style="display:none">⤢ Pantalla completa ↗</a>
+          <button class="btn btn-cyan btn-launch-big" id="btnAutoRedirect">⏱ Redirigir automáticamente (5s)</button>
+        </div>
+        <p id="redirectStatus" style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">
+          Destino: <code id="destUrlText">viewer-3d.html?char=sakumi</code> · Optimizado con WebP para desktop, Pixel 6 y Google Sites.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= BOTTOM NAV ================= -->
+  <footer class="bottom-nav">
+    <div class="nav-progress-track" aria-hidden="true"><div class="nav-progress-fill" id="navProgressFill"></div></div>
+    <button class="btn" id="btnPrev">← Anterior</button>
+    <div class="nav-status">
+      <span>Paso <strong id="slideCounter">1 / 9</strong><span class="nav-slide-title"> · <span id="slideName">Inicio</span></span></span>
+      <span class="nav-kbd-hint" style="display:inline-flex;gap:4px;align-items:center"><span class="kbd">←</span><span class="kbd">→</span> teclado</span>
+    </div>
+    <button class="btn btn-primary" id="btnNext">Siguiente →</button>
+  </footer>
+
+</div><!-- /.app-shell -->
+
+  <!-- ================= QUICK TERM HOVER / TAP POPOVER ================= -->
+  <div class="term-toast" id="termToast" role="dialog" aria-live="polite">
+    <div class="term-toast-head">
+      <div>
+        <strong id="toastTitle" style="color:var(--cyan);font-size:15px"></strong>
+        <span id="toastStage" class="g-stage" style="margin-left:8px"></span>
+      </div>
+      <button class="btn" id="btnCloseToast" style="padding:3px 9px;min-height:28px;font-size:12px">✕</button>
+    </div>
+    <p id="toastSimple" style="margin:0 0 5px;font-size:13.2px"></p>
+    <p id="toastAnalogy" style="margin:0 0 5px;font-size:12.2px;color:var(--muted)"></p>
+    <p id="toastPro" style="margin:0;font-size:11.5px;color:#c7d2fe;background:rgba(167,139,250,0.1);padding:5px 8px;border-radius:6px;border-left:2px solid var(--violet)"></p>
+  </div>
+
+  <!-- ================= FULLSCREEN IMAGE LIGHTBOX ================= -->
+  <div class="lightbox-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Vista ampliada">
+    <div class="lightbox-top">
+      <div style="font-size:14px;font-weight:800;color:var(--text)" id="lightboxTitle">Vista ampliada</div>
+      <button class="btn btn-primary" id="btnCloseLightbox">Cerrar ✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" alt="Vista ampliada en detalle" decoding="async" draggable="false" />
+    </div>
+  </div>
+
+  <!-- ================= GLOSSARY DRAWER ================= -->
+  <div class="drawer-backdrop" id="glossaryDrawer">
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="Glosario interactivo">
+      <div class="drawer-head">
+        <div>
+          <strong style="font-size:16px">📖 Glosario</strong>
+          <div style="font-size:11.5px;color:var(--muted)">Simple · Analogía · Matiz técnico</div>
+        </div>
+        <button class="btn" id="btnCloseDrawer">Cerrar ✕</button>
+      </div>
+      <div class="drawer-body">
+        <input type="search" class="search-input" id="drawerSearch" placeholder="Filtrar palabra técnica..." />
+        <div id="drawerList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= DATA: 3 REAL CHARACTERS (ULTRA-LIGHT WEBP) =================
+    const CHARS = {
+      sakumi: {
+        id: 'sakumi', name: 'Sakumi 3D', short: 'Sakumi',
+        tagline: 'Fusión Nami + Sakura · Cabello bob pulido',
+        apose: './guide-webp/sakumi/apose.webp',
+        sheet: './guide-webp/sakumi/sheet.webp',
+        clay: './guide-webp/sakumi/clay.webp',
+        clayViews: {
+          front: './guide-webp/sakumi/clay-front.webp',
+          back:  './guide-webp/sakumi/clay-back.webp',
+          right: './guide-webp/sakumi/clay-right.webp',
+          left:  './guide-webp/sakumi/clay-left.webp',
+          top:   './guide-webp/sakumi/clay-top.webp'
+        },
+        views: {
+          front: { src: './guide-webp/sakumi/front.webp', iou: '97.8%' },
+          back:  { src: './guide-webp/sakumi/back.webp',  iou: '98.9%' },
+          right: { src: './guide-webp/sakumi/right.webp', iou: '99.3%' },
+          left:  { src: './guide-webp/sakumi/left.webp',  iou: '99.2%' },
+          top:   { src: './guide-webp/sakumi/top.webp',   iou: '99.4%' }
+        },
+        albedo: './guide-webp/sakumi/albedo.webp',
+        mr: './guide-webp/sakumi/mr.webp',
+        turntable: './guide-webp/sakumi/turntable.webp',
+        poses: './guide-webp/sakumi/poses.webp',
+        verts: '12,492', tris: '25,000', height: '1.963 m', glbSize: '4.4 MB',
+        irls: false, irlsText: 'No — Rostro limpio a la 1ª',
+        sculptNote: 'Esculpida en 14s con Hunyuan3D-2. Cara lisa a la primera; después refinamos el interior del cabello bob y el brillo mate de la cuerda.',
+        clips: ['Guardia Kunoichi', 'Sprint Shinobi', 'Combo Puño-Patada', 'Shannaro!', 'Patada 360°', 'Clima-Tempo', 'Victoria']
+      },
+      zorosuke: {
+        id: 'zorosuke', name: 'Zorosuke 3D', short: 'Zorosuke',
+        tagline: 'Fusión Zoro + Sasuke · Cirugía IRLS unilateral',
+        apose: './guide-webp/zorosuke/apose.webp',
+        sheet: null,
+        clay: './guide-webp/zorosuke/clay.webp',
+        clayViews: {
+          front: './guide-webp/zorosuke/clay-front.webp',
+          back:  './guide-webp/zorosuke/clay-back.webp',
+          right: './guide-webp/zorosuke/clay-right.webp',
+          left:  './guide-webp/zorosuke/clay-left.webp',
+          top:   './guide-webp/zorosuke/clay-top.webp'
+        },
+        views: {
+          front: { src: './guide-webp/zorosuke/front.webp', iou: '99.1%' },
+          back:  { src: './guide-webp/zorosuke/back.webp',  iou: '99.2%' },
+          right: { src: './guide-webp/zorosuke/right.webp', iou: '99.3%' },
+          left:  { src: './guide-webp/zorosuke/left.webp',  iou: '99.2%' },
+          top:   { src: './guide-webp/zorosuke/top.webp',   iou: '99.2%' }
+        },
+        albedo: './guide-webp/zorosuke/albedo.webp',
+        mr: './guide-webp/zorosuke/mr.webp',
+        turntable: './guide-webp/zorosuke/turntable.webp',
+        poses: './guide-webp/zorosuke/poses.webp',
+        verts: '12,499', tris: '25,000', height: '1.965 m', glbSize: '5.2 MB',
+        irls: true, irlsText: 'Sí — Lijado en cicatriz ocular',
+        sculptNote: 'La IA confundió la cicatriz del ojo con un chipote físico. Aplicamos lijado IRLS solo en ese lado sin tocar la nariz ni el ojo bueno.',
+        clips: ['Guardia Shinobi', 'Sprint Samurai', 'Combo Espadachín', 'Tajo Relámpago', 'Patada Giratoria', 'Poder', 'Victoria']
+      },
+      naluffy: {
+        id: 'naluffy', name: 'Naluffy 3D', short: 'Naluffy',
+        tagline: 'Fusión Naruto + Luffy · Primer modelo piloto',
+        apose: './guide-webp/naluffy/apose.webp',
+        sheet: null,
+        clay: './guide-webp/naluffy/clay.webp',
+        clayViews: {
+          front: './guide-webp/naluffy/clay-front.webp',
+          back:  './guide-webp/naluffy/clay-back.webp',
+          right: './guide-webp/naluffy/clay-right.webp',
+          left:  './guide-webp/naluffy/clay-left.webp',
+          top:   './guide-webp/naluffy/clay-top.webp'
+        },
+        views: {
+          front: { src: './guide-webp/naluffy/front.webp', iou: '98.5%' },
+          back:  { src: './guide-webp/naluffy/back.webp',  iou: '98.8%' },
+          right: { src: './guide-webp/naluffy/right.webp', iou: '99.0%' },
+          left:  { src: './guide-webp/naluffy/left.webp',  iou: '98.9%' },
+          top:   { src: './guide-webp/naluffy/top.webp',   iou: '98.7%' }
+        },
+        albedo: './guide-webp/naluffy/albedo.webp',
+        mr: './guide-webp/naluffy/mr.webp',
+        turntable: './guide-webp/naluffy/turntable.webp',
+        poses: './guide-webp/naluffy/poses.webp',
+        verts: '12,504', tris: '25,000', height: '1.964 m', glbSize: '5.3 MB',
+        irls: true, irlsText: 'Sí — Lijado de bigotes en mejillas',
+        sculptNote: 'Nuestro piloto inicial: la IA interpretó las rayitas de los bigotes como púas 3D y las lijamos con IRLS antes de pintar.',
+        clips: ['Guardia Ninja', 'Carrera Ninja', 'Combo Gomu-Rasengan', 'Puño Gigante', 'Patada Aérea', 'Chakra', 'Victoria']
+      }
+    };
+
+    // ================= DATA: EXTENDED GLOSSARY (39 TERMS) =================
+    const GLOSSARY = [
+      { id: 'ia', term: 'IA (Inteligencia Artificial)', stage: 'Base', cat: 'basico',
+        simple: 'Programas entrenados con millones de dibujos, fotos y estatuas para aprender a imaginar cómo se ve un objeto desde otro ángulo o pintarlo.',
+        analogy: 'Como un dibujante súper rápido que vio miles de muñecos y recuerda cómo suele verse la espalda cuando solo ve el frente.',
+        pro: 'Combinamos IA de imagen (Gemini/Nano Banana), IA de geometría 3D (Hunyuan3D-2) e IA de huesos (Make-It-Animatable).' },
+      { id: '2d3d', term: '2D vs 3D', stage: 'Base', cat: 'basico',
+        simple: '2D es plano como un papel o una pantalla (solo tiene ancho y alto). 3D tiene volumen real (ancho, alto y profundidad) y puedes darle la vuelta.',
+        analogy: '2D es la foto de una pelota; 3D es la pelota que puedes sostener y girar en tus manos.',
+        pro: 'Coordenadas 2D = (X, Y) en píxeles; coordenadas 3D = (X, Y, Z) en metros virtuales con +Y arriba.' },
+      { id: 'pixel', term: 'Píxel (px)', stage: 'Base', cat: 'basico',
+        simple: 'Cada puntito de color diminuto que forma una imagen en tu teléfono o computadora. Decir 2048×2048 significa más de 4 millones de puntitos.',
+        analogy: 'Como los cuadritos de un mosaico de LEGO visto de cerca.',
+        pro: 'Usamos 1024 px para la entrada y atlas RGBA de 2048×2048 px (WebP optimizado en esta guía).' },
+      { id: 'script', term: 'Script / Código (Python)', stage: 'Base', cat: 'basico',
+        simple: 'Una receta con instrucciones paso a paso que la computadora sigue sola para recortar, medir y pegar archivos sin cansarse ni equivocarse.',
+        analogy: 'Como una receta de cocina automática: metes la foto y la estatua gris, y sola cocina el muñeco pintado.',
+        pro: 'Scripts modulares en Python 3.11 usando NumPy, Pillow y xatlas.' },
+      { id: 'huggingface', term: 'Hugging Face (y Spaces)', stage: 'Etapa 2', cat: 'basico',
+        simple: 'Una comunidad abierta en internet donde investigadores comparten modelos de IA gratis para que cualquiera pueda probarlos desde una página web.',
+        analogy: 'El "YouTube" o "biblioteca pública" de la Inteligencia Artificial.',
+        pro: 'Consumimos Spaces públicos vía gradio_client sin servidores de pago ni GPU local.' },
+      { id: 'zerogpu', term: 'ZeroGPU (y GPU)', stage: 'Etapa 2', cat: 'basico',
+        simple: 'Una GPU es el chip súper potente para gráficos e IA. ZeroGPU es un sistema gratuito de Hugging Face que te presta una GPU potente por unos segundos.',
+        analogy: 'Alquilar gratis un camión grúa solo por 20 segundos para mover algo pesado y devolverlo.',
+        pro: 'Permite correr Hunyuan3D-2 Turbo y Make-It-Animatable en ~14–20 s por personaje con costo $0.' },
+      { id: 'api', term: 'API', stage: 'Base', cat: 'basico',
+        simple: 'Un "mesero" digital que lleva pedidos de un programa a otro sin que tengas que hacer clic manualmente en botones de una página web.',
+        analogy: 'En vez de entrar a la cocina, le das tu pedido al mesero y él te trae el plato listo.',
+        pro: 'Nuestro script llama por API a /gen_shape y /rig detectando sus parámetros con view_api().' },
+      { id: 'iframe', term: 'Iframe (como Google Sites)', stage: 'Web', cat: 'basico',
+        simple: 'Una "ventanita" dentro de otra página web (por ejemplo Google Sites) donde se carga otra página interactiva completa.',
+        analogy: 'Un televisor empotrado en la pared: ves un programa distinto adentro del marco de la página principal.',
+        pro: 'Esta guía adapta tooltips táctiles, altura sin scroll vertical en desktop y target="_blank" para iframes.' },
+      { id: 'apose', term: 'A-Pose', stage: 'Etapa 1', cat: 'escultura',
+        simple: 'Postura de pie con los brazos relajados un poco abiertos formando una letra "A" invertida.',
+        analogy: 'Como abrir un poco los brazos cuando te toman las medidas de una chaqueta para que nada quede pegado.',
+        pro: 'Separa ~35°–45° los brazos del torso, evitando que la malla 3D fusione axilas y caderas.' },
+      { id: 'tpose', term: 'T-Pose vs A-Pose', stage: 'Etapa 6', cat: 'escultura',
+        simple: 'T-Pose tiene los brazos totalmente horizontales como una cruz "T"; A-Pose los tiene más relajados hacia abajo como una "A".',
+        analogy: 'T-Pose = avión con alas rectas; A-Pose = persona parada relajada.',
+        pro: 'Algunos .fbx de Mixamo ("Without Skin") vienen en T-Pose mientras nuestros GLB están en A-Pose; el visor alinea ambos.' },
+      { id: 'turnaround', term: 'Turnaround (Hoja de vistas)', stage: 'Etapa 1', cat: 'escultura',
+        simple: 'Lámina de dibujo que muestra al mismo personaje desde varios lados (frente, espalda, perfil, arriba) con exactamente la misma altura.',
+        analogy: 'Los planos de frente y lado que usa un arquitecto antes de construir una casa.',
+        pro: 'Cuando existe un turnaround limpio, recortamos la vista frontal directo a 1024×1024 sin pasar por IA generativa.' },
+      { id: 'mesh', term: 'Malla (Mesh)', stage: 'Etapa 2', cat: 'escultura',
+        simple: 'El cascarón vacío con forma del personaje en 3D, hecho de miles de triangulitos pegados, antes de pintarlo o ponerle huesos.',
+        analogy: 'Una piñata o estatua de papel maché lista antes de pintarse.',
+        pro: '1 solo componente conexo cerrado generado por Hunyuan3D-2 (~25,000 triángulos).' },
+      { id: 'vertices', term: 'Vértices y Triángulos', stage: 'Etapa 2', cat: 'escultura',
+        simple: 'Los vértices son puntitos en el espacio 3D. Al unir 3 puntitos se forma un triángulo, el bloque básico de todo objeto 3D.',
+        analogy: 'Como unir puntos numerados en un cuaderno formando miles de caritas triangulares.',
+        pro: '~12,500 vértices base → ~18,000 tras dividir costuras UV en xatlas (25,000 triángulos).' },
+      { id: 'obj', term: 'Archivo .OBJ', stage: 'Etapa 2', cat: 'escultura',
+        simple: 'Un formato de archivo clásico y sencillo que guarda únicamente la forma 3D (sus puntitos y triángulos), como nuestro borrador inicial.',
+        analogy: 'El borrador en lápiz de la estatua antes de entintarla y animarla.',
+        pro: 'Archivo Wavefront OBJ texto plano con listas v (vértices), vt (UV) y f (caras).' },
+      { id: 'irls', term: 'IRLS (Lijado inteligente)', stage: 'Etapa 2', cat: 'escultura',
+        simple: 'Fórmula matemática que detecta bultos o picos extraños en la cara (que la IA creó por error) y los aplana siguiendo la curva de la mejilla.',
+        analogy: 'Pasar una lija finita solo por encima de una astilla sin dañar el resto de la cara.',
+        pro: 'Iteratively Reweighted Least Squares sobre superficie cúbica + relajación tangencial.' },
+      { id: 'ortho', term: 'Cámara Ortográfica', stage: 'Etapa 3', cat: 'textura',
+        simple: 'Cámara especial sin efecto de lupa ni distancia: la mano y la espalda se miden en su tamaño exacto sin deformarse por estar más cerca o lejos.',
+        analogy: 'Poner el muñeco sobre una fotocopiadora plana en lugar de tomarle foto cerca con el celular.',
+        pro: 'Elimina distorsión perspectiva (FOV=0°), permitiendo proyectar píxeles por coordenadas paralelas exactas.' },
+      { id: 'clay', term: 'Clay Guide (Guía de arcilla)', stage: 'Etapa 3', cat: 'textura',
+        simple: 'Foto en gris de la estatua 3D real con sombrita suave en sus pliegues, usada como plantilla para que la IA pinte encima sin inventar otra forma.',
+        analogy: 'Imprimir la silueta de la estatua en blanco y negro como página de libro para colorear.',
+        pro: 'Sombreado Lambert + cavidad ambiental directo desde el .OBJ antes de invocar al generador de imágenes.' },
+      { id: 'iou', term: 'IoU (Encaje de siluetas)', stage: 'Etapa 3', cat: 'textura',
+        simple: 'Porcentaje de 0% a 100% que dice qué tan bien coincide el dibujo pintado con la estatua gris. Exigimos al menos 97% (estos tres modelos logran 97.8%–99.4%).',
+        analogy: 'Poner dos calcomanías una sobre otra a contraluz: si casi no sobra borde, tienen ~99% de encaje.',
+        pro: 'Intersection over Union: Área(A ∩ B) / Área(A ∪ B) tras alinear bbox.' },
+      { id: 'yruler', term: 'Regla Y (Y-Ruler)', stage: 'Etapa 3', cat: 'textura',
+        simple: 'Regla vertical con rayitas de colores al lado de la estatua para que frente, espalda y lados coloquen ojos y cinturón a la misma altura.',
+        analogy: 'Las marcas con lápiz que pones en la pared para colgar dos cuadros exactamente derechos.',
+        pro: 'Marcas cada 0.05 unidades en coordenadas reales 0..Y_max para calibrar vistas y regiones PBR.' },
+      { id: 'uv', term: 'Atlas UV / UV Unwrap (xatlas)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'Descoser virtualmente toda la superficie del muñeco 3D y extenderla plana en una sola hoja cuadrada de pintura (2048×2048).',
+        analogy: 'Abrir una caja de cereal y dejar el cartón completamente plano sobre la mesa para imprimirle el dibujo.',
+        pro: 'Coordenadas 2D (U, V) en [0,1] generadas con xatlas en ~2.4s sin solapar triángulos.' },
+      { id: 'zbuffer', term: 'Z-Buffer (Escudo de profundidad)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'Mapa que recuerda qué parte está delante de cuál en cada cámara. Así la pintura de la cara nunca atraviesa la cabeza y mancha la nuca.',
+        analogy: 'Poner un cartón detrás de la camisa cuando pintas con aerosol para no manchar la espalda.',
+        pro: 'Rasterización de profundidad + filtro máximo 3×3 anti-sangrado en bordes de silueta.' },
+      { id: 'pbr', term: 'PBR (Materiales reales)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'Sistema que enseña a la computadora cómo rebota la luz en cada objeto según de qué está hecho (piel suave, tela, cuero, vidrio o metal).',
+        analogy: 'Decirle al motor "esto es algodón y esto es hierro", en vez de dibujar rayitas blancas simulando brillo.',
+        pro: 'Physically Based Rendering glTF 2.0 (metallicRoughness) bajo luces de Estudio, Atardecer o Noche.' },
+      { id: 'albedo', term: 'Albedo (Color base)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'La imagen que guarda el color puro de piel, pelo y ropa, sin reflejos exagerados ni luces de colores.',
+        analogy: 'El color real de tu camiseta vista bajo luz blanca pareja.',
+        pro: 'Mapa RGBA baseColorTexture 2048×2048 sRGB horneado desde las 5 vistas ortográficas.' },
+      { id: 'roughness', term: 'Roughness y Metallic', stage: 'Etapa 4', cat: 'textura',
+        simple: 'Dos números de 0 a 1: Roughness decide si es opaco como tiza (1) o liso como espejo (0); Metallic decide si es metal real (1) o no (0).',
+        analogy: 'Una cuchara de palo = rugosa y nada metálica. Una moneda = brillante y muy metálica.',
+        pro: 'Empaquetado en canales G (Roughness) y B (Metallic) del mapa linear PBR.' },
+      { id: 'dilation', term: 'Dilatación UV (Margen)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'Estirar unos píxeles de color hacia afuera de cada recorte del atlas para que, al coser los triángulos, nunca aparezcan rayitas blancas.',
+        analogy: 'Pintar 1 milímetro por fuera de la línea de corte antes de recortar con tijeras.',
+        pro: '16 iteraciones de dilatación UV aplicadas después de rellenar caras ocultas 3D.' },
+      { id: 'ao', term: 'Oclusión Ambiental (AO)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'La sombrita suave y natural que aparece en lugares apretados donde entra menos luz (debajo del cuello, cabello o axilas).',
+        analogy: 'La sombra suave que siempre ves debajo de un sombrero o dentro de una capucha.',
+        pro: 'Gradiente en espacio 3D aplicado en rellenos ocluidos para dar profundidad inmediata.' },
+      { id: 'glb', term: 'Archivo .GLB (glTF 2.0)', stage: 'Etapa 4', cat: 'textura',
+        simple: 'Un solo archivo compacto que guarda todo junto: forma 3D, colores, brillo, esqueleto y animaciones, listo para abrir en la web.',
+        analogy: 'El equivalente 3D de lo que un archivo .MP4 es para un video o .JPG para una foto.',
+        pro: 'Binario estándar glTF 2.0 (~4.0–5.5 MB), soportado nativamente por Three.js.' },
+      { id: 'webgl', term: 'WebGL y Three.js', stage: 'Etapa 5', cat: 'qa',
+        simple: 'WebGL es el poder secreto de tu navegador para dibujar en 3D; Three.js es la caja de herramientas que hace fácil construir el visor.',
+        analogy: 'WebGL es el motor del carro; Three.js es el volante y la palanca para manejarlo.',
+        pro: 'Visor construido con Three.js 0.170 ESM + OrbitControls + GLTFLoader + FBXLoader.' },
+      { id: 'render', term: 'Render (Dibujar en pantalla)', stage: 'Etapa 5', cat: 'qa',
+        simple: 'El momento en que la computadora calcula las luces, sombras y colores del modelo 3D y lo dibuja como imagen en tu pantalla.',
+        analogy: 'Tomar la foto final de una maqueta ya iluminada.',
+        pro: 'En tiempo real (30–60 veces por segundo) dentro del canvas WebGL del navegador.' },
+      { id: 'headless', term: 'Navegador Headless', stage: 'Etapa 5', cat: 'qa',
+        simple: 'Abrir el navegador Edge por detrás, sin ventana visible, solo para cargar la página 3D, sacar fotos automáticas y cerrar.',
+        analogy: 'Un fotógrafo robot invisible que revisa el producto antes de entregarlo.',
+        pro: 'Microsoft Edge --headless=new con --user-data-dir aislado para QA automático.' },
+      { id: 'swiftshader', term: 'SwiftShader', stage: 'Etapa 5', cat: 'qa',
+        simple: 'Un "truco" que permite dibujar gráficos 3D usando el procesador normal cuando el entorno automático no tiene tarjeta gráfica libre.',
+        analogy: 'Usar la llanta de repuesto para llegar seguro en pruebas automáticas.',
+        pro: 'Bandera --use-angle=swiftshader --enable-webgl para QA visual determinista.' },
+      { id: 'qa', term: 'QA Visual (Control de calidad)', stage: 'Etapa 5', cat: 'qa',
+        simple: 'Revisar con ojo crítico 6 vistas del muñeco parado, zoom a la cara y 12 poses en movimiento antes de decir "está terminado".',
+        analogy: 'La revisión final de un juguete antes de meterlo en su caja de tienda.',
+        pro: 'Cero tolerancia a costuras abiertas, clipping severo, pies flotando o metal accidental.' },
+      { id: 'rigging', term: 'Rigging y Skinning', stage: 'Etapa 6', cat: 'rig',
+        simple: 'Rigging es meter el esqueleto interno (22 huesos). Skinning es decir cuánto se estira cada parte del muñeco cuando mueves un hueso.',
+        analogy: 'Rigging = los palitos articulados de un muñeco de madera. Skinning = la tela pegada que se dobla con el codo.',
+        pro: 'Atributos JOINTS_0 (4 huesos por vértice) y WEIGHTS_0 vía Make-It-Animatable.' },
+      { id: 'kabsch', term: 'Algoritmo Kabsch SVD', stage: 'Etapa 6', cat: 'rig',
+        simple: 'Una cuenta matemática súper precisa que sirve para encajar el esqueleto exactamente encima de nuestra estatua 3D sin mover ni un dedo.',
+        analogy: 'Alinear dos hojas transparentes exactamente una encima de la otra para calcar los puntos.',
+        pro: 'Descomposición SVD para rotación y traslación óptima entre mallas y herencia de pesos.' },
+      { id: 'rigidlock', term: 'Bloqueo Rígido (Cabeza y Manos)', stage: 'Etapa 6', cat: 'rig',
+        simple: 'Regla que obliga a toda la cabeza (incluido el pelo bob) y a las manos a moverse en bloque al 100%, evitando que el cabello se estire como goma.',
+        analogy: 'Poner pegamento fuerte en la cabeza y guantes del muñeco para que solo doblen cuello y muñecas.',
+        pro: 'Fija peso = 1.0 al hueso Head (extendido a puntas bajas del bob) y a LeftHand/RightHand.' },
+      { id: 'ik', term: '2-Bone IK (Cinemática Inversa)', stage: 'Etapa 6', cat: 'rig',
+        simple: 'En vez de girar hombro y codo a tanteo, le dices "pon el puño aquí" y la matemática dobla sola el codo y el hombro en el ángulo natural.',
+        analogy: 'Cuando estiras la mano para agarrar una pelota: piensas en la pelota, y tu codo se dobla solo.',
+        pro: 'Solución analítica trigonométrica para cadenas brazo y pierna a 30 FPS.' },
+      { id: 'fps', term: 'FPS (Cuadros por segundo)', stage: 'Etapa 6', cat: 'rig',
+        simple: 'Cuántas fotos seguidas muestra la animación cada segundo para crear la ilusión de movimiento fluido.',
+        analogy: 'Un cuaderno animado (flipbook): 30 dibujos por cada segundo hacen que correr o saltar se vea suave.',
+        pro: '7 clips muestreados a 30 FPS con curvas anime no lineales.' },
+      { id: 'mixamo', term: 'Mixamo y Archivos .FBX', stage: 'Etapa 6', cat: 'rig',
+        simple: 'Mixamo es una página gratis de Adobe con cientos de animaciones humanas (bailes, patadas, correr) que se descargan en archivos .FBX.',
+        analogy: 'Una tienda gratuita de coreografías listas para descargar y probar en tus muñecos.',
+        pro: 'Exportamos <char>-ai-mixamo.zip compatible con cargas Mixamo "With Skin" y "Without Skin".' },
+      { id: 'retargeting', term: 'Retargeting automático', stage: 'Etapa 6', cat: 'rig',
+        simple: 'Un traductor dentro del visor 3D que adapta cualquier baile o animación externa (.fbx) para que funcione perfecto en Sakumi, Zorosuke y Naluffy.',
+        analogy: 'Ajustar la talla de un traje de baile para que le quede perfecto a tres amigos distintos.',
+        pro: 'Conjugación por rotación mundo en reposo + computeLimbAlignMap para traducir T-Pose/A-Pose.' }
+    ];
+
+    const GLOSSARY_ALIASES = { skinning: 'rigging', swiftshader: 'headless' };
+
+    const PBR_MATERIALS = {
+      skin:    { desc: 'Suave y mate: difumina la luz cálida sin brillo plástico.', rough: 0.72, metal: 0.00, bg: 'radial-gradient(circle at 34% 30%, #ffd8be 0%, #e5a988 52%, #915c46 100%)' },
+      cloth:   { desc: 'Tela y cuerda: opacas, absorben la luz como algodón.', rough: 0.78, metal: 0.03, bg: 'radial-gradient(circle at 32% 30%, #d95264 0%, #9c2536 55%, #4a1019 100%)' },
+      leather: { desc: 'Guantes y botas: brillo satinado medio sin parecer espejo.', rough: 0.48, metal: 0.05, bg: 'radial-gradient(circle at 30% 26%, #6b7280 0%, #2a3140 46%, #0f131c 100%)' },
+      metal:   { desc: 'Placa y hebillas: metal alto y rugosidad baja (reflejo nítido).', rough: 0.22, metal: 0.88, bg: 'radial-gradient(circle at 28% 24%, #ffffff 0%, #c8d6eb 26%, #596b85 60%, #1d2738 100%)' },
+      glass:   { desc: 'Esfera del Log Pose: reflejo cristalino agudo.', rough: 0.10, metal: 0.15, bg: 'radial-gradient(circle at 28% 24%, #ffffff 0%, #8be9fd 24%, #1a9cb8 56%, #0c394d 100%)' }
+    };
+
+    const RIG_ZONES = {
+      head:  { title: 'Cabeza y Cabello (Bloqueo Rígido)', desc: 'Huesos Neck y Head. Cara y puntas bob obedecen 100% a la cabeza para no estirarse al girar.' },
+      arms:  { title: 'Brazos y Manos (2-Bone IK)', desc: 'Hombro, Brazo, Antebrazo y Mano. Golpes exactos con IK y dedos rígidos.' },
+      spine: { title: 'Cadera y Columna', desc: 'Hips, Spine, Spine1, Spine2. Controlan saltos, inclinación al correr y giros.' },
+      legs:  { title: 'Piernas y Pies al Suelo', desc: 'Muslo, Rodilla, Pie y Puntera. Calculados para pisar firme sin flotar ni hundirse.' }
+    };
+
+    // ================= STATE =================
+    let currentSlide = 0;
+    let currentChar = 'sakumi';
+    let s1Mode = 'compare';
+    let s2Mode = 'compare';
+    let s3View = 'front';
+    let s3Mode = 'split';
+    let s4Mode = 'compare';
+    let s5Mode = 'full';
+    let s6Mode = 'full';
+    let glossaryCat = 'all';
+    let redirectTimer = null;
+    let redirectSecs = 5;
+
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    const isEmbeddedIframe = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+    const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dirtySlides = new Set([1, 2, 3, 4, 5, 6, 8]);
+
+    function goToViewer(charId = currentChar) {
+      const href = `./viewer-3d.html?char=${charId}`;
+      if (isEmbeddedIframe) {
+        const win = window.open(href, '_blank', 'noopener,noreferrer');
+        if (!win) window.location.href = href;
+      } else {
+        window.location.href = href;
+      }
+    }
+
+    function syncPressed(selector, predicate) {
+      document.querySelectorAll(selector).forEach(el => {
+        const active = Boolean(predicate(el));
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    // ================= NAVIGATION & PROGRESS =================
+    function buildProgressRail() {
+      const rail = document.getElementById('progressRail');
+      rail.innerHTML = '';
+      slides.forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'step-pill';
+        btn.innerHTML = `<span class="num">${i === 0 ? '★' : (i === totalSlides - 1 ? '▶' : i)}</span>${s.dataset.short}`;
+        btn.addEventListener('click', () => goToSlide(i));
+        rail.appendChild(btn);
+      });
+    }
+
+    function updateProgressRail(instant = false) {
+      const rail = document.getElementById('progressRail');
+      const pills = rail.querySelectorAll('.step-pill');
+      let activePill = null;
+      pills.forEach((btn, i) => {
+        const isActive = i === currentSlide;
+        const isDone = i < currentSlide;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('done', isDone);
+        if (isActive) {
+          btn.setAttribute('aria-current', 'step');
+          activePill = btn;
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+      if (activePill && rail.scrollWidth > rail.clientWidth) {
+        const left = activePill.offsetLeft - (rail.clientWidth / 2) + (activePill.offsetWidth / 2);
+        rail.scrollTo({ left: Math.max(0, left), behavior: (instant || prefersReducedMotion()) ? 'auto' : 'smooth' });
+      }
+    }
+
+    function ensureSlideRendered(idx) {
+      if (!dirtySlides.has(idx)) return;
+      dirtySlides.delete(idx);
+      if (idx === 1) updateSlide1();
+      else if (idx === 2) updateSlide2();
+      else if (idx === 3) updateSlide3();
+      else if (idx === 4) updateSlide4();
+      else if (idx === 5) updateSlide5();
+      else if (idx === 6) updateSlide6();
+      else if (idx === 8) renderFinalCards();
+    }
+
+    function goToSlide(idx, instant = false) {
+      cancelAutoRedirect();
+      hideTermToast(true);
+      currentSlide = Math.max(0, Math.min(totalSlides - 1, idx));
+      ensureSlideRendered(currentSlide);
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      updateProgressRail(instant);
+
+      const activeScrollBox = slides[currentSlide].querySelector('.grid-stage > .card, .hero-card-wrap, .final-hero');
+      if (activeScrollBox) activeScrollBox.scrollTop = 0;
+
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('slideName').textContent = slides[currentSlide].dataset.title;
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnPrev').style.opacity = currentSlide === 0 ? '0.45' : '1';
+      document.getElementById('navProgressFill').style.width = `${Math.round((currentSlide / Math.max(1, totalSlides - 1)) * 100)}%`;
+
+      document.getElementById('btnNext').textContent = currentSlide === totalSlides - 1 ? '🚀 Abrir Visor 3D ↗' : 'Siguiente →';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // ================= UPDATE SLIDES BY CHARACTER =================
+    function renderFinalCards() {
+      const finalCards = document.getElementById('finalCharCards');
+      finalCards.innerHTML = Object.values(CHARS).map(ch => `
+        <div class="char-launch-card ${ch.id === currentChar ? 'selected' : ''}" data-launch="${ch.id}" tabindex="0" role="button" aria-pressed="${ch.id === currentChar}">
+          <img src="${ch.turntable}" alt="${ch.name}" width="1440" height="960" decoding="async" draggable="false" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong style="font-size:15.5px">${ch.name}</strong>
+            <div style="display:flex;gap:5px;align-items:center">
+              ${ch.id === currentChar ? '<span class="badge-pill amber">Elegido ✓</span>' : ''}
+              <span class="badge-pill">${ch.glbSize}</span>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">${ch.tagline}</div>
+          <div style="font-size:11.5px;color:var(--cyan);margin-top:4px">7 animaciones 30 FPS · Mixamo listo</div>
+        </div>
+      `).join('');
+      finalCards.querySelectorAll('.char-launch-card').forEach(card => {
+        card.addEventListener('click', () => setCharacter(card.dataset.launch));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCharacter(card.dataset.launch); } });
+      });
+    }
+
+    function updateCharacterViews() {
+      const c = CHARS[currentChar];
+      syncPressed('.char-switcher button', b => b.dataset.char === currentChar);
+
+      const targetHref = `./viewer-3d.html?char=${c.id}`;
+      const topLink = document.getElementById('topViewerLink');
+      topLink.href = targetHref;
+      if (isEmbeddedIframe) { topLink.target = '_blank'; topLink.rel = 'noopener noreferrer'; }
+
+      const launchBtn = document.getElementById('btnLaunchViewer');
+      launchBtn.href = targetHref;
+      launchBtn.textContent = `🚀 Abrir Visor 3D con ${c.short} →`;
+      if (isEmbeddedIframe) { launchBtn.target = '_blank'; launchBtn.rel = 'noopener noreferrer'; }
+
+      const blankBtn = document.getElementById('btnLaunchBlank');
+      blankBtn.href = targetHref;
+      blankBtn.style.display = isEmbeddedIframe ? 'inline-flex' : 'none';
+      document.getElementById('destUrlText').textContent = `viewer-3d.html?char=${c.id}`;
+      document.querySelectorAll('.js-char-name').forEach(el => { el.textContent = c.short; });
+
+      document.getElementById('heroPreviewApose').src = c.apose;
+      document.getElementById('heroPreviewClay').src = c.clayViews.front;
+      document.getElementById('heroPreviewFront').src = c.views.front.src;
+
+      // Hero trio
+      const heroTrio = document.getElementById('heroTrio');
+      heroTrio.innerHTML = Object.values(CHARS).map(ch => `
+        <div class="trio-card ${ch.id === currentChar ? 'selected' : ''}" data-pick="${ch.id}" tabindex="0" role="button" aria-pressed="${ch.id === currentChar}">
+          <img src="${ch.apose}" alt="${ch.name}" width="768" height="768" draggable="false" />
+          <div>
+            <div class="name">${ch.name}</div>
+            <div class="meta">${ch.tagline}</div>
+            <div class="meta" style="color:var(--green);margin-top:1px">25k tris · 22 huesos · 7 clips</div>
+          </div>
+        </div>
+      `).join('');
+      heroTrio.querySelectorAll('.trio-card').forEach(card => {
+        card.addEventListener('click', () => setCharacter(card.dataset.pick));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCharacter(card.dataset.pick); } });
+      });
+
+      const sheetBtn = document.getElementById('s1SheetBtn');
+      if (c.sheet) {
+        sheetBtn.style.display = '';
+      } else {
+        sheetBtn.style.display = 'none';
+        if (s1Mode === 'sheet') s1Mode = 'compare';
+      }
+
+      document.getElementById('s2Notes').textContent = c.sculptNote;
+      document.getElementById('s2Verts').textContent = c.verts;
+      document.getElementById('s2Tris').textContent = c.tris;
+      document.getElementById('s2Height').textContent = c.height;
+      const irlsBadge = document.getElementById('s2IrlsBadge');
+      irlsBadge.textContent = c.irlsText;
+      irlsBadge.className = 'badge-pill ' + (c.irls ? 'amber' : '');
+
+      [1, 2, 3, 4, 5, 6, 8].forEach(n => dirtySlides.add(n));
+      ensureSlideRendered(currentSlide);
+    }
+
+    function setCharacter(id) {
+      if (!CHARS[id]) return;
+      currentChar = id;
+      updateCharacterViews();
+    }
+
+    function updateSlide1() {
+      const c = CHARS[currentChar];
+      syncPressed('#s1Tabs .tab-btn', b => b.dataset.s1 === s1Mode);
+      const compareWrap = document.getElementById('s1CompareWrap');
+      const singleWrap = document.getElementById('s1SingleWrap');
+      const beforeLbl = document.getElementById('s1BeforeLabel');
+      const beforeTag = compareWrap.querySelector('.ba-pane-tag');
+      const toolLink = document.getElementById('s1ToolLink');
+      const cap = document.getElementById('s1Caption');
+      const badge = document.getElementById('s1Badge');
+
+      if (c.sheet) {
+        beforeLbl.textContent = 'Lámina 6 vistas';
+        if (beforeTag) beforeTag.textContent = 'Antes · Entrada 2D';
+        toolLink.textContent = '⚙ Recorte Python ↗';
+        toolLink.href = 'https://www.python.org/';
+      } else {
+        beforeLbl.textContent = 'Hoja 6 ángulos (sin lámina base)';
+        if (beforeTag) beforeTag.textContent = 'Referencia 6 vistas (resultado)';
+        toolLink.textContent = '🎨 Gemini Nano Banana ↗';
+        toolLink.href = 'https://gemini.google.com/';
+      }
+
+      if (s1Mode === 'compare') {
+        document.getElementById('s1BeforeImg').src = c.sheet || c.turntable;
+        document.getElementById('s1AfterImg').src = c.apose;
+        compareWrap.style.display = 'grid';
+        singleWrap.style.display = 'none';
+        cap.textContent = c.sheet
+          ? `${c.short}: de lámina turnaround a recorte frontal limpio 1024×1024`
+          : `${c.short}: pose frontal A-Pose normalizada sobre fondo liso`;
+        badge.textContent = 'Antes → Después';
+      } else {
+        compareWrap.style.display = 'none';
+        singleWrap.style.display = 'flex';
+        const img = document.getElementById('s1Img');
+        if (s1Mode === 'sheet' && c.sheet) {
+          img.src = c.sheet;
+          cap.textContent = `Hoja original de 6 vistas de ${c.short} (de aquí recortamos el frente)`;
+          badge.textContent = 'Turnaround original';
+        } else {
+          img.src = c.apose;
+          cap.textContent = `Foto frontal A-Pose limpia de ${c.short} lista para Hunyuan3D-2`;
+          badge.textContent = '1024 × 1024 px';
+        }
+      }
+    }
+
+    function updateSlide2() {
+      const c = CHARS[currentChar];
+      syncPressed('#s2Tabs .tab-btn', b => b.dataset.s2 === s2Mode);
+      const cw = document.getElementById('s2CompareWrap');
+      const cl = document.getElementById('s2ClayWrap');
+      const sc = document.getElementById('s2SchemaWrap');
+      const fr = document.getElementById('s2MediaFrame');
+      const cap = document.getElementById('s2Caption');
+      cw.style.display = s2Mode === 'compare' ? 'grid' : 'none';
+      cl.style.display = s2Mode === 'clay' ? 'flex' : 'none';
+      sc.style.display = s2Mode === 'schema' ? 'flex' : 'none';
+      if (s2Mode === 'compare') {
+        document.getElementById('s2BeforeImg').src = c.apose;
+        document.getElementById('s2AfterImg').src = c.clay;
+        cap.textContent = `${c.short}: foto plana 2D convertida en estatua 3D gris (Frente, Perfil, Espalda)`;
+        fr.className = 'media-frame clay-bg';
+      } else if (s2Mode === 'clay') {
+        document.getElementById('s2Img').src = c.clay;
+        cap.textContent = `Estatua 3D gris de ${c.short} en frente, perfil y espalda`;
+        fr.className = 'media-frame clay-bg';
+      } else {
+        cap.textContent = 'Proceso: foto plana 2D → 25,000 triángulos → lijado IRLS';
+        fr.className = 'media-frame';
+      }
+    }
+
+    function updateSlide3() {
+      const c = CHARS[currentChar];
+      const v = c.views[s3View];
+      const claySrc = c.clayViews[s3View];
+      const labels = {
+        front: 'Frente pintado 1:1 sobre el molde gris',
+        back:  'Espalda pintada 1:1 (emblemas y nudos)',
+        right: 'Lado derecho pintado 1:1 (detalles)',
+        left:  'Lado izquierdo pintado 1:1 (bolsos)',
+        top:   'Vista desde arriba 1:1 (coronilla y hombros)'
+      };
+      syncPressed('#s3ViewTabs .tab-btn', b => b.dataset.view === s3View);
+      syncPressed('[data-s3mode]', b => b.dataset.s3mode === s3Mode);
+
+      document.getElementById('s3ClayImg').src = claySrc;
+      document.getElementById('s3Img').src = v.src;
+      document.getElementById('s3CurtainBefore').src = claySrc;
+      document.getElementById('s3CurtainAfter').src = v.src;
+
+      document.getElementById('s3SplitWrap').style.display = s3Mode === 'split' ? 'grid' : 'none';
+      document.getElementById('s3CurtainWrap').style.display = s3Mode === 'curtain' ? 'block' : 'none';
+
+      document.getElementById('s3Caption').textContent = `${c.short} — ${labels[s3View]}`;
+      document.getElementById('s3IouBadge').textContent = `Encaje IoU: ${v.iou} · PASS`;
+    }
+
+    function updateSlide4() {
+      const c = CHARS[currentChar];
+      syncPressed('#s4Tabs .tab-btn', b => b.dataset.s4 === s4Mode);
+      const cw = document.getElementById('s4CompareWrap');
+      const sw = document.getElementById('s4SingleWrap');
+      const cap = document.getElementById('s4Caption');
+      const badge = document.getElementById('s4Badge');
+
+      if (s4Mode === 'compare') {
+        document.getElementById('s4BeforeImg').src = c.views.front.src;
+        document.getElementById('s4AfterImg').src = c.albedo;
+        cw.style.display = 'grid';
+        sw.style.display = 'none';
+        cap.textContent = `${c.short}: proyectamos las 5 vistas 2D en una sola hoja UV sin costuras`;
+        badge.textContent = '2D → Atlas 2048px';
+      } else {
+        cw.style.display = 'none';
+        sw.style.display = 'flex';
+        const img = document.getElementById('s4Img');
+        if (s4Mode === 'albedo') {
+          img.src = c.albedo;
+          cap.textContent = `Hoja plana de color (Albedo) de ${c.short} sin costuras`;
+          badge.textContent = 'Color Albedo';
+        } else {
+          img.src = c.mr;
+          cap.textContent = `Mapa de brillo y metal (PBR) de ${c.short}`;
+          badge.textContent = 'PBR Rough/Metal';
+        }
+      }
+    }
+
+    function updateSlide5() {
+      const c = CHARS[currentChar];
+      syncPressed('#s5Tabs .tab-btn', b => b.dataset.s5 === s5Mode);
+      document.getElementById('s5RawSize').textContent = c.glbSize;
+      document.getElementById('s5Size').textContent = c.glbSize;
+      document.getElementById('s5Img').src = c.turntable;
+      document.getElementById('s5BeforeImg').src = c.clayViews.front;
+      document.getElementById('s5AfterImg').src = c.turntable;
+      document.getElementById('s5FullWrap').style.display = s5Mode === 'full' ? 'flex' : 'none';
+      document.getElementById('s5CompareWrap').style.display = s5Mode === 'compare' ? 'grid' : 'none';
+    }
+
+    function updateSlide6() {
+      const c = CHARS[currentChar];
+      syncPressed('#s6Tabs .tab-btn', b => b.dataset.s6 === s6Mode);
+      document.getElementById('s6Img').src = c.poses;
+      document.getElementById('s6BeforeImg').src = c.clayViews.front;
+      document.getElementById('s6AfterImg').src = c.poses;
+      document.getElementById('s6FullWrap').style.display = s6Mode === 'full' ? 'flex' : 'none';
+      document.getElementById('s6CompareWrap').style.display = s6Mode === 'compare' ? 'grid' : 'none';
+      document.getElementById('s6Clips').innerHTML = c.clips.map(cl => `<span class="badge-pill cyan">${cl}</span>`).join('');
+    }
+
+    function setPbrMaterial(key) {
+      const m = PBR_MATERIALS[key];
+      syncPressed('#pbrTabs .tab-btn', b => b.dataset.mat === key);
+      document.getElementById('pbrSphere').style.background = m.bg;
+      document.getElementById('pbrDesc').textContent = m.desc;
+      document.getElementById('pbrRoughBar').style.width = `${Math.round(m.rough * 100)}%`;
+      document.getElementById('pbrRoughVal').textContent = m.rough.toFixed(2);
+      document.getElementById('pbrMetalBar').style.width = `${Math.round(m.metal * 100)}%`;
+      document.getElementById('pbrMetalVal').textContent = m.metal.toFixed(2);
+    }
+
+    function setRigZone(key) {
+      const z = RIG_ZONES[key];
+      if (!z) return;
+      document.getElementById('rigTitle').textContent = z.title;
+      document.getElementById('rigDesc').textContent = z.desc;
+      document.querySelectorAll('.rig-zone').forEach(el => el.classList.toggle('active', el.dataset.rig === key));
+      syncPressed('.rig-pill', el => el.dataset.rig === key);
+    }
+
+    // ================= LIGHTBOX ZOOM =================
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    let lightboxOpenerEl = null;
+
+    function openLightbox(src, title, darkBg = false) {
+      if (!src) return;
+      lightboxOpenerEl = document.activeElement;
+      lightboxImg.src = src;
+      lightboxImg.alt = title || 'Vista ampliada en detalle';
+      lightboxTitle.textContent = title || 'Vista ampliada';
+      lightboxStage.classList.toggle('dark-bg', darkBg);
+      lightboxModal.classList.add('open');
+      document.getElementById('btnCloseLightbox').focus();
+    }
+    function closeLightbox() {
+      if (!lightboxModal.classList.contains('open')) return;
+      lightboxModal.classList.remove('open');
+      if (lightboxOpenerEl && typeof lightboxOpenerEl.focus === 'function') lightboxOpenerEl.focus();
+      lightboxOpenerEl = null;
+    }
+    document.getElementById('btnCloseLightbox').addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', e => {
+      if (e.target === lightboxModal || e.target === lightboxStage || e.target === lightboxImg) closeLightbox();
+    });
+
+    // Click any visual image to zoom
+    document.querySelectorAll('.card-visual img, .hero-mini-step img').forEach(img => {
+      img.addEventListener('click', () => {
+        const darkBg = img.closest('.dark-bg') || img.id === 's5Img' || img.id === 's6Img' || img.id === 's4Img' || img.id === 's4AfterImg';
+        openLightbox(img.src, `${CHARS[currentChar].name} — ${img.alt}`, Boolean(darkBg));
+      });
+    });
+
+    document.querySelectorAll('[data-zoom]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CHARS[currentChar];
+        const z = btn.dataset.zoom;
+        if (z === 's1') openLightbox(s1Mode === 'sheet' && c.sheet ? c.sheet : c.apose, `${c.name} — Etapa 1`);
+        if (z === 's2') openLightbox(c.clay, `${c.name} — Estatua 3D Clay`);
+        if (z === 's3') openLightbox(c.views[s3View].src, `${c.name} — Pintura 1:1 (${s3View})`);
+        if (z === 's4') openLightbox(s4Mode === 'mr' ? c.mr : c.albedo, `${c.name} — ${s4Mode === 'mr' ? 'Mapa PBR' : 'Atlas UV'}`, true);
+        if (z === 's5') openLightbox(c.turntable, `${c.name} — Inspección 360°`, true);
+        if (z === 's6') openLightbox(c.poses, `${c.name} — 12 Poses Animadas (30 FPS)`, true);
+      });
+    });
+
+    // ================= GLOSSARY RENDER & HOVER/TAP POPOVER =================
+    const escHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    function findTerm(key) {
+      const resolved = GLOSSARY_ALIASES[key] || key;
+      const found = GLOSSARY.find(g => g.id === resolved);
+      if (!found) console.warn('[glosario] término sin definir:', key);
+      return found || null;
+    }
+
+    function renderGlossaryCards(containerId, query = '', cat = 'all') {
+      const q = query.trim().toLowerCase();
+      const items = GLOSSARY.filter(g => {
+        const matchCat = cat === 'all' || g.cat === cat;
+        const matchText = !q || g.term.toLowerCase().includes(q) || g.simple.toLowerCase().includes(q) || g.analogy.toLowerCase().includes(q) || (g.pro && g.pro.toLowerCase().includes(q));
+        return matchCat && matchText;
+      });
+      const el = document.getElementById(containerId);
+      if (!items.length) {
+        el.innerHTML = `<div style="color:var(--muted);padding:12px">No se encontraron términos para "${escHtml(query)}".</div>`;
+        return;
+      }
+      el.innerHTML = items.map(g => `
+        <article class="g-card" data-gid="${g.id}">
+          <div class="g-head"><span class="g-title">${g.term}</span><span class="g-stage">${g.stage}</span></div>
+          <p class="g-simple">${g.simple}</p>
+          <p class="g-analogy"><strong>Como en la vida real:</strong> ${g.analogy}</p>
+          ${g.pro ? `<p class="g-pro"><strong>🔬 Matiz técnico:</strong> ${g.pro}</p>` : ''}
+        </article>
+      `).join('');
+    }
+
+    let hideToastTimer = null;
+    let activeTermEl = null;
+    const termToastEl = document.getElementById('termToast');
+
+    function positionTermToast(anchorEl) {
+      if (window.innerWidth <= 560) {
+        termToastEl.style.left = ''; termToastEl.style.top = '';
+        return;
+      }
+      if (!anchorEl) return;
+      const rect = anchorEl.getBoundingClientRect();
+      const pad = 12, gap = 10;
+      const tw = termToastEl.offsetWidth || 390;
+      const th = termToastEl.offsetHeight || 165;
+      const topbar = document.querySelector('.topbar');
+      const bnav = document.querySelector('.bottom-nav');
+      const minTop = topbar ? Math.max(pad, Math.round(topbar.getBoundingClientRect().bottom + 6)) : pad;
+      const maxBottom = bnav ? Math.round(bnav.getBoundingClientRect().top - 8) : (window.innerHeight - 64);
+
+      let left = Math.max(pad, Math.min(window.innerWidth - tw - pad, rect.left + (rect.width / 2) - (tw / 2)));
+      let top = rect.top - th - gap;
+      if (top < minTop) {
+        const below = rect.bottom + gap;
+        top = (below + th <= maxBottom) ? below : Math.max(minTop, maxBottom - th);
+      }
+      if (top + th > maxBottom) top = Math.max(minTop, maxBottom - th);
+      termToastEl.style.left = `${Math.round(left)}px`;
+      termToastEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function showTermToast(key, anchorEl) {
+      clearTimeout(hideToastTimer);
+      const g = findTerm(key);
+      if (!g) return;
+      activeTermEl = anchorEl || activeTermEl;
+      document.getElementById('toastTitle').textContent = g.term;
+      document.getElementById('toastStage').textContent = g.stage;
+      document.getElementById('toastSimple').textContent = g.simple;
+      document.getElementById('toastAnalogy').innerHTML = `<strong style="color:var(--green)">Como en la vida real:</strong> ${g.analogy}`;
+      const proEl = document.getElementById('toastPro');
+      if (g.pro) { proEl.style.display = 'block'; proEl.innerHTML = `<strong>🔬 Matiz técnico:</strong> ${g.pro}`; }
+      else { proEl.style.display = 'none'; }
+      termToastEl.classList.add('show');
+      positionTermToast(activeTermEl);
+    }
+
+    function hideTermToast(immediate = false) {
+      clearTimeout(hideToastTimer);
+      if (immediate) { termToastEl.classList.remove('show'); activeTermEl = null; return; }
+      hideToastTimer = setTimeout(() => { termToastEl.classList.remove('show'); activeTermEl = null; }, 180);
+    }
+
+    let drawerOpenerEl = null;
+    function openDrawer() {
+      drawerOpenerEl = document.activeElement;
+      document.getElementById('glossaryDrawer').classList.add('open');
+      document.getElementById('drawerSearch').focus();
+    }
+    function closeDrawer() {
+      const dr = document.getElementById('glossaryDrawer');
+      if (!dr.classList.contains('open')) return;
+      dr.classList.remove('open');
+      if (drawerOpenerEl && typeof drawerOpenerEl.focus === 'function') drawerOpenerEl.focus();
+      drawerOpenerEl = null;
+    }
+
+    // ================= AUTO-REDIRECT =================
+    function cancelAutoRedirect() {
+      if (redirectTimer) {
+        clearInterval(redirectTimer); redirectTimer = null;
+        document.getElementById('btnAutoRedirect').textContent = '⏱ Redirigir automáticamente (5s)';
+      }
+    }
+    function toggleAutoRedirect() {
+      if (redirectTimer) { cancelAutoRedirect(); return; }
+      redirectSecs = 5;
+      const btn = document.getElementById('btnAutoRedirect');
+      btn.textContent = `Cancelar redirección (${redirectSecs}s)...`;
+      redirectTimer = setInterval(() => {
+        redirectSecs -= 1;
+        if (redirectSecs <= 0) {
+          clearInterval(redirectTimer);
+          redirectTimer = null;
+          document.getElementById('btnAutoRedirect').textContent = '⏱ Redirigir automáticamente (5s)';
+          goToViewer();
+        } else {
+          btn.textContent = `Cancelar redirección (${redirectSecs}s)...`;
+        }
+      }, 1000);
+    }
+
+    // ================= WIRE EVENTS =================
+    document.querySelectorAll('.char-switcher button').forEach(b => b.addEventListener('click', () => setCharacter(b.dataset.char)));
+    document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => goToSlide(Number(b.dataset.goto))));
+
+    // Left-column compact sub-tabs (What we do / Tools & Tech)
+    document.querySelectorAll('.info-switcher').forEach(sw => {
+      const grp = sw.dataset.group;
+      sw.querySelectorAll('button').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
+        btn.addEventListener('click', () => {
+          const pane = btn.dataset.pane;
+          sw.querySelectorAll('button').forEach(x => {
+            const on = x === btn;
+            x.classList.toggle('active', on);
+            x.setAttribute('aria-pressed', String(on));
+          });
+          document.querySelectorAll(`.info-pane[data-group="${grp}"]`).forEach(p => p.classList.toggle('active', p.dataset.pane === pane));
+        });
+      });
+    });
+
+    document.querySelectorAll('#s1Tabs .tab-btn').forEach(b => b.addEventListener('click', () => { s1Mode = b.dataset.s1; updateSlide1(); }));
+    document.querySelectorAll('#s2Tabs .tab-btn').forEach(b => b.addEventListener('click', () => { s2Mode = b.dataset.s2; updateSlide2(); }));
+    document.querySelectorAll('#s3ViewTabs .tab-btn').forEach(b => b.addEventListener('click', () => { s3View = b.dataset.view; updateSlide3(); }));
+    document.querySelectorAll('[data-s3mode]').forEach(b => b.addEventListener('click', () => { s3Mode = b.dataset.s3mode; updateSlide3(); }));
+    document.querySelectorAll('#s4Tabs .tab-btn').forEach(b => b.addEventListener('click', () => { s4Mode = b.dataset.s4; updateSlide4(); }));
+    document.querySelectorAll('#s5Tabs .tab-btn').forEach(b => b.addEventListener('click', () => { s5Mode = b.dataset.s5; updateSlide5(); }));
+    document.querySelectorAll('#s6Tabs .tab-btn').forEach(b => b.addEventListener('click', () => { s6Mode = b.dataset.s6; updateSlide6(); }));
+    document.querySelectorAll('#pbrTabs .tab-btn').forEach(b => b.addEventListener('click', () => setPbrMaterial(b.dataset.mat)));
+
+    // 1:1 Curtain slider
+    const curtainRange = document.getElementById('s3CurtainRange');
+    curtainRange.addEventListener('input', e => {
+      const pct = e.target.value;
+      document.getElementById('s3CurtainClip').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      document.getElementById('s3CurtainLine').style.left = `${pct}%`;
+    });
+
+    document.querySelectorAll('.rig-zone, .rig-pill').forEach(z => {
+      z.addEventListener('click', () => setRigZone(z.dataset.rig));
+      if (z.classList.contains('rig-zone')) {
+        z.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRigZone(z.dataset.rig); } });
+      }
+    });
+
+    document.querySelectorAll('#qaChecklist .qa-item').forEach(item => {
+      item.setAttribute('tabindex', '0'); item.setAttribute('role', 'checkbox');
+      item.setAttribute('aria-checked', item.classList.contains('checked') ? 'true' : 'false');
+      const toggleQa = () => {
+        item.classList.toggle('checked');
+        item.setAttribute('aria-checked', item.classList.contains('checked') ? 'true' : 'false');
+      };
+      item.addEventListener('click', toggleQa);
+      item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleQa(); } });
+    });
+
+    // Hover + Focus + Mobile Tap glossary
+    document.addEventListener('mouseover', e => { const t = e.target.closest('[data-term]'); if (t) showTermToast(t.dataset.term, t); });
+    document.addEventListener('mouseout', e => {
+      const t = e.target.closest('[data-term]'); if (!t) return;
+      const next = e.relatedTarget;
+      if (next && (t.contains(next) || termToastEl.contains(next))) return;
+      hideTermToast(false);
+    });
+    termToastEl.addEventListener('mouseenter', () => clearTimeout(hideToastTimer));
+    termToastEl.addEventListener('mouseleave', e => {
+      const next = e.relatedTarget;
+      if (next && activeTermEl && activeTermEl.contains(next)) return;
+      hideTermToast(false);
+    });
+    document.addEventListener('focusin', e => { const t = e.target.closest('[data-term]'); if (t) showTermToast(t.dataset.term, t); });
+    document.addEventListener('focusout', e => { const t = e.target.closest('[data-term]'); if (t) hideTermToast(false); });
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-term]');
+      if (t) { e.preventDefault(); showTermToast(t.dataset.term, t); }
+      else if (!termToastEl.contains(e.target)) hideTermToast(true);
+    });
+    window.addEventListener('resize', () => { if (termToastEl.classList.contains('show') && activeTermEl) positionTermToast(activeTermEl); });
+
+    document.getElementById('btnCloseToast').addEventListener('click', () => hideTermToast(true));
+    document.getElementById('btnOpenGlossary').addEventListener('click', openDrawer);
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('glossaryDrawer').addEventListener('click', e => { if (e.target.id === 'glossaryDrawer') closeDrawer(); });
+    let glossaryDebounce = null;
+    document.getElementById('glossarySearch').addEventListener('input', e => {
+      const val = e.target.value;
+      clearTimeout(glossaryDebounce);
+      glossaryDebounce = setTimeout(() => renderGlossaryCards('glossaryGrid', val, glossaryCat), 130);
+    });
+    document.querySelectorAll('#glossaryFilters .tab-btn').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.classList.contains('active')));
+      b.addEventListener('click', () => {
+        glossaryCat = b.dataset.cat;
+        syncPressed('#glossaryFilters .tab-btn', x => x === b);
+        renderGlossaryCards('glossaryGrid', document.getElementById('glossarySearch').value, glossaryCat);
+      });
+    });
+    let drawerDebounce = null;
+    document.getElementById('drawerSearch').addEventListener('input', e => {
+      const val = e.target.value;
+      clearTimeout(drawerDebounce);
+      drawerDebounce = setTimeout(() => renderGlossaryCards('drawerList', val, 'all'), 130);
+    });
+
+    document.getElementById('btnPrev').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('btnNext').addEventListener('click', () => {
+      if (currentSlide === totalSlides - 1) goToViewer();
+      else goToSlide(currentSlide + 1);
+    });
+    document.getElementById('btnAutoRedirect').addEventListener('click', toggleAutoRedirect);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeLightbox(); closeDrawer(); hideTermToast(true); return; }
+      const modalOpen = lightboxModal.classList.contains('open') || document.getElementById('glossaryDrawer').classList.contains('open');
+      if (modalOpen) return;
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.term[data-term]')) {
+        e.preventDefault(); showTermToast(e.target.dataset.term, e.target); return;
+      }
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+      if (e.target.closest('.glossary-scroll,.drawer-body')) return;
+      if (e.key === 'ArrowRight' && currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+      else if (e.key === 'ArrowLeft' && currentSlide > 0) goToSlide(currentSlide - 1);
+    });
+
+    // Swipe navigation on mobile (Pixel 6 friendly)
+    (() => {
+      const deckEl = document.querySelector('.deck');
+      if (!deckEl) return;
+      let startX = 0, startY = 0, startTime = 0, tracking = false;
+      deckEl.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || e.target.closest('.curtain-wrap,.progress-rail,.drawer-backdrop') || ['INPUT','TEXTAREA'].includes(e.target.tagName)) {
+          tracking = false; return;
+        }
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTime = Date.now(); tracking = true;
+      }, { passive: true });
+      deckEl.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+      deckEl.addEventListener('touchend', e => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX, dy = t.clientY - startY;
+        if (Date.now() - startTime < 650 && Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0 && currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+          else if (dx > 0 && currentSlide > 0) goToSlide(currentSlide - 1);
+        }
+      }, { passive: true });
+    })();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('char') && CHARS[params.get('char')]) currentChar = params.get('char');
+    const initSlide = Number(params.get('slide'));
+    if (!Number.isNaN(initSlide) && initSlide >= 0 && initSlide < totalSlides) currentSlide = initSlide;
+
+    const gCount = GLOSSARY.length;
+    document.getElementById('btnOpenGlossary').textContent = `📖 Glosario (${gCount})`;
+    document.querySelector('#glossaryFilters [data-cat="all"]').textContent = `Todos (${gCount})`;
+    document.querySelector('#glossaryDrawer .drawer-head strong').textContent = `📖 Glosario (${gCount} términos)`;
+
+    if (isEmbeddedIframe) document.body.classList.add('in-iframe');
+    document.querySelectorAll('.term[data-term]').forEach(el => {
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    });
+    buildProgressRail();
+    updateCharacterViews();
+    setPbrMaterial('skin');
+    setRigZone('head');
+    renderGlossaryCards('glossaryGrid', '', 'all');
+    renderGlossaryCards('drawerList', '', 'all');
+    goToSlide(currentSlide, true);
+  </script>
+</body>
+</html>
