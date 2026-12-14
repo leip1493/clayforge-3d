@@ -14,6 +14,7 @@ Pensado como base evolutiva para **personajes, props, vehículos y otros assets 
 | `guide-webp/` | Capturas WebP optimizadas usadas por la guía |
 | `assets/characters/` | Assets 3D actuales (`naluffy/`, `zorosuke/`, `sakumi/`: mallas `.obj`, vistas ortográficas, atlas PBR, `.glb`, Mixamo `.zip`/`.fbx`, scripts `.py`) |
 | `docs/reviews/` | Auditorías HTML y reportes consolidados de revisión |
+| `docs/investigaciones/` | Análisis de herramientas y arquitectura: [`sculta/`](docs/investigaciones/sculta/) y [pipeline intercambiable](docs/investigaciones/pipeline-intercambiable.md) |
 
 ## Vista local rápida
 
